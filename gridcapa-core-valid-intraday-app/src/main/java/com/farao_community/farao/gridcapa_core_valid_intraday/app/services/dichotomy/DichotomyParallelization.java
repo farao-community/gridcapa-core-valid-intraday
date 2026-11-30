@@ -49,6 +49,7 @@ public class DichotomyParallelization {
             try {
                 results.add(Pair.of(future.getKey(), waitAndGet(future)));
             } catch (InterruptedException e) {
+                businessLogger.info("[INTERRUPTED] - All dichotomies are interrupted");
                 futures.forEach(f -> f.getValue().cancel(true));
                 Thread.currentThread().interrupt();
             }
