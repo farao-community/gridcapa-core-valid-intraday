@@ -6,7 +6,6 @@
  */
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.dichotomy;
 
-import com.farao_community.farao.dichotomy.api.exceptions.GlskLimitationException;
 import com.farao_community.farao.dichotomy.api.exceptions.ShiftingException;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
@@ -35,7 +34,7 @@ import static org.mockito.Mockito.when;
 class CoreValidNetworkShifterTest {
 
     @Test
-    void  shiftNetworkTest() throws GlskLimitationException, ShiftingException {
+    void  shiftNetworkTest() throws ShiftingException {
         final OffsetDateTime offsetDateTime = OffsetDateTime.of(2019, 1, 8, 2, 0, 0, 0, ZoneOffset.UTC);
         final TestUtils.TestCoreHubReducedRealConf coreHubConf = new TestUtils.TestCoreHubReducedRealConf();
         final Vertex vertex = TestUtils.getSingleVertex();

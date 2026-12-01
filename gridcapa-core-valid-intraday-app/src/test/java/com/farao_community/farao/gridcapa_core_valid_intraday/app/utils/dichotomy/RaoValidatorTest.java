@@ -6,8 +6,6 @@
  */
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.dichotomy;
 
-import com.farao_community.farao.dichotomy.api.exceptions.RaoFailureException;
-import com.farao_community.farao.dichotomy.api.exceptions.RaoInterruptionException;
 import com.farao_community.farao.dichotomy.api.exceptions.ValidationException;
 import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
@@ -37,7 +35,7 @@ class RaoValidatorTest {
     private final RaoRunnerClient raoRunnerClient = mock(RaoRunnerClient.class);
 
     @Test
-    void validateNetworkTestOk() throws ValidationException, RaoInterruptionException, RaoFailureException {
+    void validateNetworkTestOk() throws ValidationException {
         final OffsetDateTime timestamp = OffsetDateTime.of(2019, 1, 8, 2, 0, 0, 0, ZoneOffset.UTC);
         when(coreValidIntradayRequest.getTimestamp()).thenReturn(timestamp);
         when(coreValidIntradayRequest.getId()).thenReturn("id_123");
