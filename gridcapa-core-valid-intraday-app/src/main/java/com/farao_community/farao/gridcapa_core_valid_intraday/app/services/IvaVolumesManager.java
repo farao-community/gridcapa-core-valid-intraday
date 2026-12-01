@@ -6,14 +6,19 @@
  */
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.services;
 
+import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
+import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.ConstResultType;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.CriticalBranchType;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.FlowBasedDomainDocument;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.FlowBasedDomainType;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.IntervalType;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
+import org.apache.commons.collections.map.MultiKeyMap;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -30,25 +35,48 @@ public class IvaVolumesManager {
     private static final String FR = "FR";
     private final List<Vertex> vertices;
     private final BigDecimal frenchMarketGlobalNetPosition;
-    private final Map<String, BigDecimal> ptdfsZsByBranch;
-    private final List<CriticalBranchType> criticalBranches;
+    private final List<CnecRamBranchData> criticalBranches;
+    private final List<CoreHub> coreHubs;
 
     public IvaVolumesManager(final List<Vertex> vertices,
-                             final ReferenceProgram refProg,
-                             final Map<String, BigDecimal> ptdfsZsByBranch,
-                             final FlowBasedDomainDocument fbDomainDoc) {
+                             final Map<String, Double> globalNetPostions,
+                             final List<CnecRamBranchData> criticalBranches,
+                             final CoreHubsConfiguration coreHubsConfiguration) {
         this.vertices = vertices;
         // global = in regard to the whole zone, France excluded
-        this.frenchMarketGlobalNetPosition = BigDecimal.valueOf(refProg.getGlobalNetPosition(FRENCH_TSO_EIC));
-        this.ptdfsZsByBranch = ptdfsZsByBranch;
+        this.frenchMarketGlobalNetPosition = BigDecimal.valueOf(globalNetPostions.get(FRENCH_TSO_EIC));
+        this.criticalBranches = criticalBranches.stream().filter(CnecRamBranchData::isFrench).toList();
+        this.coreHubs = coreHubsConfiguration.getCoreHubs();
+    }
 
-        this.criticalBranches = fbDomainDoc
-                .getFlowBasedDomainTimeSeries()
-                .stream()
-                .flatMap(ts -> ts.getPeriod().stream())
-                .flatMap(pt -> pt.getInterval().stream())
-                .flatMap(IvaVolumesManager::getCriticalBranchesFromInterval)
-                .toList();
+    /**
+     * Computes projected IVAs per CNEC and vertex
+     * If presolved then IVA value is ZERO
+     * @return MultiKeyMap with keys: CNEC ID and vertex ID
+     */
+    public MultiKeyMap computeProjectedIvas() {
+        MultiKeyMap projectedIvasByCnec = new MultiKeyMap();
+        criticalBranches.forEach(
+                cnec -> vertices.forEach(
+                        vertex -> projectedIvasByCnec.put(
+                                cnec.branchId(),
+                                vertex.vertexId(),
+                                cnec.presolved()
+                                        ? ZERO
+                                        : getProjectedIvaValue(cnec, vertex))));
+        return projectedIvasByCnec;
+    }
+
+    public MultiKeyMap computeSharedIvas() {
+        MultiKeyMap sharedIvasByCnec = new MultiKeyMap();
+
+
+        return sharedIvasByCnec;
+    }
+
+    private BigDecimal getProjectedIvaValue(final CnecRamBranchData cnec,
+                                            final Vertex vertex) {
+        return ComputeUtils.computeCnecVertexProduct(vertex, cnec, coreHubs).subtract(BigDecimal.valueOf(cnec.ram())).abs();
     }
 
     public Map<String, BigDecimal> computeIvaVolumes(final double riskMarginInMW,
