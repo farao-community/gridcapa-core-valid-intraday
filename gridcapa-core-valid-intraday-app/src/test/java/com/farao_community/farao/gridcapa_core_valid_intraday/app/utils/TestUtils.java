@@ -13,13 +13,19 @@ import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayFileResource;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.OpFab.I18nLabel;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.OpFab.OpFabCardJson;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.OpFab.OpFabSeverity;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.OpFab.OpFabState;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.SelectedVertexData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.NetPositionHistory;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.Season;
 import com.powsybl.iidm.network.Country;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.net.URL;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -203,4 +209,19 @@ public final class TestUtils {
                 .toList();
     }
 
+    public static @NonNull OpFabCardJson createGlobalErrorOpFabCardJson() {
+        final I18nLabel title = new I18nLabel("Title", Map.of("EN", "Title English", "FR", "Titre français"));
+        final I18nLabel summary = new I18nLabel("Summary", Map.of("EN", "Summary English", "FR", "Résumé français"));
+        final LocalDate date = LocalDate.of(2026, 12, 31);
+
+        return new OpFabCardJson(
+                "1",
+                "Id-test",
+                OpFabState.GLOBAL_ERROR,
+                date,
+                OpFabSeverity.ALARM,
+                title,
+                summary
+        );
+    }
 }
