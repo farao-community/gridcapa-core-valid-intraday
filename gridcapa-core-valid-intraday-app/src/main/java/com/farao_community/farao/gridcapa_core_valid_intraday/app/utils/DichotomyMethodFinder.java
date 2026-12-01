@@ -114,13 +114,13 @@ public final class DichotomyMethodFinder {
 
     private static List<CnecRamBranchData> getNonFrenchLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
         return marginFilteredCnecs.stream()
-                .filter(cnec -> !cnec.isFrench() && cnec.isLimiting())
+                .filter(cnec -> !cnec.isFrench() && cnec.presolved())
                 .toList();
     }
 
     private static List<CnecRamBranchData> getFrenchNonLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
         return marginFilteredCnecs.stream()
-                .filter(cnec -> cnec.isFrench() && !cnec.isLimiting())
+                .filter(cnec -> cnec.isFrench() && !cnec.presolved())
                 .toList();
     }
 
