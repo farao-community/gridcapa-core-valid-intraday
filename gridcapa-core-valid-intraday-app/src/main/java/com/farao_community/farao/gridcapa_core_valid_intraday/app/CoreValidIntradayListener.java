@@ -12,6 +12,8 @@ import com.farao_community.farao.gridcapa.task_manager.api.TaskStatusUpdate;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.JsonApiConverter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.AbstractCoreValidIntradayException;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.OpFab.I18nLabel;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.OpFabEventService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cloud.stream.function.StreamBridge;
@@ -35,12 +37,15 @@ public class CoreValidIntradayListener {
     private final JsonApiConverter jsonApiConverter;
     private final CoreValidIntradayHandler coreValidIntradayHandler;
     private final StreamBridge streamBridge;
+    private final OpFabEventService opFabEventService;
 
     public CoreValidIntradayListener(final CoreValidIntradayHandler coreValidIntradayHandler,
-                                     final StreamBridge streamBridge) {
+                                     final StreamBridge streamBridge,
+                                     final OpFabEventService opFabEventService) {
         this.streamBridge = streamBridge;
         this.jsonApiConverter = new JsonApiConverter();
         this.coreValidIntradayHandler = coreValidIntradayHandler;
+        this.opFabEventService = opFabEventService;
     }
 
     @Bean
@@ -60,17 +65,26 @@ public class CoreValidIntradayListener {
     }
 
     private void runCoreValidIntradayRequest(final CoreValidIntradayRequest coreValidIntradayRequest) {
+        final String coreValidIntradayId = coreValidIntradayRequest.getId();
         try {
             LOGGER.info("Core valid request received: {}", coreValidIntradayRequest);
-            updateTaskStatus(coreValidIntradayRequest.getId(), coreValidIntradayRequest.getTimestamp(), TaskStatus.RUNNING);
+            updateTaskStatus(coreValidIntradayId, coreValidIntradayRequest.getTimestamp(), TaskStatus.RUNNING);
             final String coreValidIntradayResponseId = coreValidIntradayHandler.handleCoreValidIntradayRequest(coreValidIntradayRequest);
             updateTaskStatus(coreValidIntradayResponseId, coreValidIntradayRequest.getTimestamp(), TaskStatus.SUCCESS);
         } catch (final AbstractCoreValidIntradayException e) {
-            LOGGER.error("Core valid exception occurred", e);
-            updateTaskStatus(coreValidIntradayRequest.getId(), coreValidIntradayRequest.getTimestamp(), TaskStatus.ERROR);
+            final String errorMsg = "Core valid exception occurred";
+            LOGGER.error(errorMsg, e);
+            final I18nLabel title = I18nLabel.of("Global Application Error", null);
+            final I18nLabel summary = I18nLabel.of(errorMsg, null);
+            opFabEventService.sendGlobalError(coreValidIntradayId, title, summary);
+            updateTaskStatus(coreValidIntradayId, coreValidIntradayRequest.getTimestamp(), TaskStatus.ERROR);
         } catch (final RuntimeException e) {
-            LOGGER.error("Unknown exception occurred", e);
-            updateTaskStatus(coreValidIntradayRequest.getId(), coreValidIntradayRequest.getTimestamp(), TaskStatus.ERROR);
+            final String errorMsg = "Unknown exception occurred";
+            LOGGER.error(errorMsg, e);
+            final I18nLabel title = I18nLabel.of("Global Application Error", null);
+            final I18nLabel summary = I18nLabel.of(errorMsg, null);
+            opFabEventService.sendGlobalError(coreValidIntradayId, title, summary);
+            updateTaskStatus(coreValidIntradayId, coreValidIntradayRequest.getTimestamp(), TaskStatus.ERROR);
         }
     }
 
