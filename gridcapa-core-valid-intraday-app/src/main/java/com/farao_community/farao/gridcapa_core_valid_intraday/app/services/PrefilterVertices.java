@@ -46,14 +46,14 @@ public class PrefilterVertices {
     }
 
     public List<Vertex> prefilterVertices(final OffsetDateTime targetProcessDateTime,
-                                          final Map<String, Double> globalNetPostions,
+                                          final Map<String, Double> globalNetPositions,
                                           final Network network,
                                           final List<Vertex> importedVertices,
                                           final CoreValidIntradayTaskParameters parameters) {
         List<Vertex> prefilteredVertices = importedVertices;
         final int maxSelectedVertices = parameters.getMaxSelectedVertices();
         if (parameters.isHistoricFilterActive()) {
-            prefilteredVertices = historicPositionsFilter(targetProcessDateTime, globalNetPostions, importedVertices);
+            prefilteredVertices = historicPositionsFilter(targetProcessDateTime, globalNetPositions, importedVertices);
             if (isListSmallerThanMax(prefilteredVertices, maxSelectedVertices)) {
                 return importedVertices;
             }

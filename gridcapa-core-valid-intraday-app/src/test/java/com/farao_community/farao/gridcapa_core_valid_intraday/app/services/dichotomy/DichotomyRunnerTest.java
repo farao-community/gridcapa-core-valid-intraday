@@ -28,6 +28,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -68,7 +69,7 @@ class DichotomyRunnerTest {
         final GlskDocument glskDocument = GlskDocumentImporters.importGlsk(Objects.requireNonNull(getClass().getResourceAsStream("/shift/glsk_proportional_12nodes_hvdc.xml")));
         final ShiftStudyPointData shiftStudyPointData = mock(ShiftStudyPointData.class);
         final Network network = Network.read("network_12nodes_disconnected_hvdc.uct", Objects.requireNonNull(getClass().getResourceAsStream("/shift/network_12nodes_disconnected_hvdc.uct")));
-        when(shiftStudyPointData.netPositions()).thenReturn(Map.of("10YFR-RTE------C", 2000.0, "10YBE----------2", 6000.0, "10YCB-GERMANY--8", 8000.0));
+        when(shiftStudyPointData.netPositions()).thenReturn(Map.of(FRENCH_TSO_EIC, 2000.0, "10YBE----------2", 6000.0, "10YCB-GERMANY--8", 8000.0));
         when(shiftStudyPointData.scalableZonalData()).thenReturn(glskDocument.getZonalScalable(network, timestamp.toInstant()));
         final Vertex vertex = TestUtils.getSingleVertex();
         dichotomyRunner.runDichotomy(vertex, coreValidIntradayRequest, shiftStudyPointData);

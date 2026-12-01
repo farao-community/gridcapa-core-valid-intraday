@@ -43,6 +43,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPostionsByEICode;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 
 /**
  * @author Marc Schwitzguebel {@literal <marc.schwitzguebel_externe at rte-france.com>}
@@ -51,7 +52,6 @@ import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.C
 public class CoreValidIntradayHandler {
 
     private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd' 'HH:mm");
-    private static final String RTE_EI_CODE = "10YFR-RTE------C";
 
     private final FileImporter fileImporter;
     private final FileExporter fileExporter;
@@ -93,7 +93,7 @@ public class CoreValidIntradayHandler {
         final ReferenceProgram marketPoints = fileImporter.importReferenceProgram(coreValidIntradayRequest.getMarketPoint(), targetProcessDateTime);
         if (coreValidIntradayRequest.getOcappiMarketPoint() != null) {
             marketPoints.getAllGlobalNetPositions()
-                    .put(new EICode(RTE_EI_CODE),
+                    .put(new EICode(FRENCH_TSO_EIC),
                          fileImporter.importAggregatedScheduleFile(coreValidIntradayRequest.getOcappiMarketPoint(), targetProcessDateTime).doubleValue());
         }
         //select vertices

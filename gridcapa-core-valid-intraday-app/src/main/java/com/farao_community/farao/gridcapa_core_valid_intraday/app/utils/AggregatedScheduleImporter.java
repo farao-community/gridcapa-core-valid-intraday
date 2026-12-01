@@ -25,12 +25,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.dataErrorWithMessage;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 
 /**
  * @author Amira Kahya {@literal <amira.kahya at rte-france.com>}
  */
 public final class AggregatedScheduleImporter {
-    private static final String FR_EIC = "10YFR-RTE------C";
     private static final JAXBContext JAXB_CONTEXT = initJaxbContext();
 
     private AggregatedScheduleImporter() {
@@ -66,9 +66,9 @@ public final class AggregatedScheduleImporter {
             if (ts != null) {
                 final String inDomain = ts.getInDomainMRID() != null ? ts.getInDomainMRID().getValue() : null;
                 final String outDomain = ts.getOutDomainMRID() != null ? ts.getOutDomainMRID().getValue() : null;
-                if (FR_EIC.equals(inDomain) || FR_EIC.equals(outDomain)) {
+                if (FRENCH_TSO_EIC.equals(inDomain) || FRENCH_TSO_EIC.equals(outDomain)) {
                     final List<Point> hourlyPoints = findPointsForTargetHour(ts, targetProcessDateTime);
-                    int sign = FR_EIC.equals(outDomain) ? 1 : -1;
+                    int sign = FRENCH_TSO_EIC.equals(outDomain) ? 1 : -1;
                     for (final Point point : hourlyPoints) {
                         final BigDecimal quantity = point.getQuantity().multiply(BigDecimal.valueOf(sign));
                         totalQuantityByPosition.put(

@@ -71,7 +71,7 @@ public class DichotomyRunner {
                                                                      final CoreValidIntradayRequest coreValidIntradayRequest,
                                                                      final ShiftStudyPointData shiftStudyPointData) {
         return DichotomyEngine.<RaoSuccessResponse>builder()
-                .withIndex(new Index<>(dichotomyConfiguration.getMinValue(), dichotomyConfiguration.getMaxValue(), dichotomyConfiguration.getPrecision()))
+                .withIndex(newIndex())
                 .withIndexStrategy(HALF_INDEX_STRATEGY_CONFIGURATION)
                 .withMaxIteration(dichotomyConfiguration.getMaxIterations())
                 .withNetworkShifter(new CoreValidNetworkShifter(coreHubsConfiguration,
@@ -85,6 +85,10 @@ public class DichotomyRunner {
                                                        shiftStudyPointData.jsonCracUrl(),
                                                        shiftStudyPointData.raoParametersUrl()))
                 .build();
+    }
+
+    private Index<RaoSuccessResponse> newIndex() {
+        return new Index<>(dichotomyConfiguration.getMinValue(), dichotomyConfiguration.getMaxValue(), dichotomyConfiguration.getPrecision());
     }
 
     private Network loadNetworkFromMinio(OffsetDateTime targetDateTime) {

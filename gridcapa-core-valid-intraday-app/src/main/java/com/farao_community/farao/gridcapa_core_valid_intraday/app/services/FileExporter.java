@@ -27,15 +27,16 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.MINIO_PATH_SEPARATOR;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.XIIDM;
+
 @Service
 public class FileExporter {
 
-    public static final String ARTIFACTS_S = "artifacts/%s";
+    private static final String ARTIFACTS_S_PATH = "artifacts/%s";
     private static final String RAO_PARAMETERS_FILE_NAME = "raoParameters.json";
     private static final DateTimeFormatter NETWORK_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm_'network.xiidm'");
-    private static final String XIIDM = "XIIDM";
     private static final String TARGET_PROCESS = "IDCC";
-    private static final String MINIO_SEPARATOR = "/";
     private static final String ZONE_ID = "Europe/Paris";
     private static final String XIIDM_EXTENSION = "xiidm";
     private static final String JSON = "JSON";
@@ -48,7 +49,7 @@ public class FileExporter {
 
     public void saveNetworkForTimestamp(final Network network, final OffsetDateTime targetDateTime) {
         try (final InputStream xiidm = getNetworkInputStreamInXiidmFormat(network)) {
-            minioAdapter.uploadArtifactForTimestamp(XIIDM + MINIO_SEPARATOR + NETWORK_FORMATTER.format(targetDateTime), xiidm, TARGET_PROCESS, "", targetDateTime);
+            minioAdapter.uploadArtifactForTimestamp(XIIDM + MINIO_PATH_SEPARATOR + NETWORK_FORMATTER.format(targetDateTime), xiidm, TARGET_PROCESS, "", targetDateTime);
         } catch (IOException e) {
             throw new CoreValidIntradayInternalException("Could not export network XIIDM file", e);
         }
@@ -72,7 +73,7 @@ public class FileExporter {
     public String saveRaoParametersAndGetUrl(final RaoParameters raoParameters) {
         final ByteArrayOutputStream baos = new ByteArrayOutputStream();
         JsonRaoParameters.write(raoParameters, baos, ReportNode.NO_OP);
-        final String raoParametersDestinationPath = String.format(ARTIFACTS_S, RAO_PARAMETERS_FILE_NAME);
+        final String raoParametersDestinationPath = String.format(ARTIFACTS_S_PATH, RAO_PARAMETERS_FILE_NAME);
         final ByteArrayInputStream inStream = new ByteArrayInputStream(baos.toByteArray());
         minioAdapter.uploadArtifact(raoParametersDestinationPath, inStream);
         return minioAdapter.generatePreSignedUrl(raoParametersDestinationPath);
@@ -86,7 +87,7 @@ public class FileExporter {
         } catch (IOException e) {
             throw new CoreValidIntradayInternalException("Error while trying to save converted CRAC file.", e);
         }
-        final String cracPath = String.format(ARTIFACTS_S, jsonCracFileName);
+        final String cracPath = String.format(ARTIFACTS_S_PATH, jsonCracFileName);
         try (InputStream is = memDataSource.newInputStream(jsonCracFileName)) {
             minioAdapter.uploadArtifact(cracPath, is);
         } catch (IOException e) {
@@ -101,11 +102,11 @@ public class FileExporter {
 
     public String makeDestinationMinioPath(final OffsetDateTime offsetDateTime, final String fileType) {
         final ZonedDateTime targetDateTime = offsetDateTime.atZoneSameInstant(ZoneId.of(ZONE_ID));
-        return TARGET_PROCESS + MINIO_SEPARATOR
-               + targetDateTime.getYear() + MINIO_SEPARATOR
-               + String.format("%02d", targetDateTime.getMonthValue()) + MINIO_SEPARATOR
-               + String.format("%02d", targetDateTime.getDayOfMonth()) + MINIO_SEPARATOR
-               + String.format("%02d", targetDateTime.getHour()) + "_00" + MINIO_SEPARATOR
-               + fileType + MINIO_SEPARATOR;
+        return TARGET_PROCESS + MINIO_PATH_SEPARATOR
+               + targetDateTime.getYear() + MINIO_PATH_SEPARATOR
+               + String.format("%02d", targetDateTime.getMonthValue()) + MINIO_PATH_SEPARATOR
+               + String.format("%02d", targetDateTime.getDayOfMonth()) + MINIO_PATH_SEPARATOR
+               + String.format("%02d", targetDateTime.getHour()) + "_00" + MINIO_PATH_SEPARATOR
+               + fileType + MINIO_PATH_SEPARATOR;
     }
 }

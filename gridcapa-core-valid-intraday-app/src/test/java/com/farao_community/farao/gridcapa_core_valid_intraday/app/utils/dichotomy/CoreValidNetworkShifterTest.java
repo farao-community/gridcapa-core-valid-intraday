@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -40,7 +41,7 @@ class CoreValidNetworkShifterTest {
         final Vertex vertex = TestUtils.getSingleVertex();
         final ShiftStudyPointData shiftStudyPointData = mock(ShiftStudyPointData.class);
         final GlskDocument glskDocument = GlskDocumentImporters.importGlsk(Objects.requireNonNull(getClass().getResourceAsStream("/shift/glsk_proportional_12nodes_hvdc.xml")));
-        when(shiftStudyPointData.netPositions()).thenReturn(Map.of("10YFR-RTE------C", 2000.0, "10YBE----------2", 6000.0, "10YCB-GERMANY--8", 8000.0));
+        when(shiftStudyPointData.netPositions()).thenReturn(Map.of(FRENCH_TSO_EIC, 2000.0, "10YBE----------2", 6000.0, "10YCB-GERMANY--8", 8000.0));
 
         CoreValidNetworkShifter coreValidNetworkShifter = new CoreValidNetworkShifter(coreHubConf, vertex, shiftStudyPointData, LoadFlowParameters.load());
 

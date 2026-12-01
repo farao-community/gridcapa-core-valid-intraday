@@ -44,6 +44,7 @@ public class CoreValidNetworkShifter implements NetworkShifter {
 
     private static final double DEFAULT_PMAX = 9999.0;
     private static final double DEFAULT_PMIN = -9999.0;
+    private static final ScalingParameters SCALING_PARAMETERS = new ScalingParameters().setPriority(ScalingParameters.Priority.RESPECT_OF_VOLUME_ASKED);
 
     private final List<CoreHub> coreHubs;
     private final Vertex vertex;
@@ -96,8 +97,7 @@ public class CoreValidNetworkShifter implements NetworkShifter {
                 LOGGER.info("Shift for zone {} with EICode {} : Study point {} | Ref prog {} | variation {}", clusterVerticeCode, zoneEiCode, netPosition, zoneNetPosition, shift);
                 Scalable scalable = scalableZonalData.getData(zoneEiCode);
                 if (scalable != null) {
-                    ScalingParameters scalingParameters = new ScalingParameters().setPriority(ScalingParameters.Priority.RESPECT_OF_VOLUME_ASKED);
-                    scalable.scale(network, shift, scalingParameters);
+                    scalable.scale(network, shift, SCALING_PARAMETERS);
                 }
             } catch (Exception e) {
                 throw new CoreValidIntradayInvalidDataException("Error during the net position shift for zone " + clusterVerticeCode, e);
@@ -115,17 +115,20 @@ public class CoreValidNetworkShifter implements NetworkShifter {
                 .map(scalableZonalData::getData)
                 .filter(Objects::nonNull)
                 .flatMap(getGeneratorStream(network))
-                .forEach(generator -> {
-                    if (Double.isNaN(generator.getTargetP())) {
-                        generator.setTargetP(0.);
-                    }
-                    final InitGenerator initGenerator = new InitGenerator(generator.getMinP(), generator.getMaxP());
-                    initGenerators.put(generator.getId(), initGenerator);
-                    generator.setMinP(DEFAULT_PMIN);
-                    generator.setMaxP(DEFAULT_PMAX);
-                });
+                .forEach(generator -> initGeneratorsMinMaxMap(generator, initGenerators));
         LOGGER.info("Generator Pmax and Pmin values are set to default for network {}", network.getNameOrId());
         return initGenerators;
+    }
+
+    private static void initGeneratorsMinMaxMap(final Generator generator,
+                                                final Map<String, InitGenerator> initGenerators) {
+        if (Double.isNaN(generator.getTargetP())) {
+            generator.setTargetP(0.);
+        }
+        final InitGenerator initGenerator = new InitGenerator(generator.getMinP(), generator.getMaxP());
+        initGenerators.put(generator.getId(), initGenerator);
+        generator.setMinP(DEFAULT_PMIN);
+        generator.setMaxP(DEFAULT_PMAX);
     }
 
     private static Function<Scalable, Stream<? extends Generator>> getGeneratorStream(final Network network) {
@@ -143,19 +146,12 @@ public class CoreValidNetworkShifter implements NetworkShifter {
                 .map(EICode::getAreaCode)
                 .map(scalableZonalData::getData)
                 .filter(Objects::nonNull)
-                .forEach(scalable -> {
-                    List<Generator> generators = scalable.filterInjections(network).stream()
-                            .filter(Generator.class::isInstance)
-                            .map(Generator.class::cast)
-                            .toList();
-
-                    generators.forEach(generator -> {
-                        final double targetP = generator.getTargetP();
-                        final String generatorId = generator.getId();
-                        generator.setMaxP(Math.max(targetP, initGenerators.get(generatorId).pMax()));
-                        generator.setMinP(Math.min(targetP, initGenerators.get(generatorId).pMin()));
-                    });
-
+                .flatMap(getGeneratorStream(network))
+                .forEach(generator -> {
+                    final double targetP = generator.getTargetP();
+                    final String generatorId = generator.getId();
+                    generator.setMaxP(Math.max(targetP, initGenerators.get(generatorId).pMax()));
+                    generator.setMinP(Math.min(targetP, initGenerators.get(generatorId).pMin()));
                 });
         LOGGER.info("Generator Pmax and Pmin are reset to initial values for network {}", network.getNameOrId());
     }

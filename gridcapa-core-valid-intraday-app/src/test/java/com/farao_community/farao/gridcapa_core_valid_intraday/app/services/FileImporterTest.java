@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.createFileResource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -55,7 +56,7 @@ class FileImporterTest {
     void shouldImportReferenceProgramAndComputeGlobalNetPositions() {
         final CoreValidIntradayFileResource refProgFile = createFileResource("refprog", Objects.requireNonNull(getClass().getResource("/20210723-FID2-632-v2-10V1001C--00264T-to-10V1001C--00085T.xml")));
         final ReferenceProgram referenceProgram = fileImporter.importReferenceProgram(refProgFile, TEST_DATE_TIME);
-        assertEquals(-50, referenceProgram.getGlobalNetPosition("10YFR-RTE------C"));
+        assertEquals(-50, referenceProgram.getGlobalNetPosition(FRENCH_TSO_EIC));
         assertEquals(-1325, referenceProgram.getGlobalNetPosition("10YCB-GERMANY--8"));
         assertEquals(225, referenceProgram.getGlobalNetPosition("10YNL----------L"));
         assertEquals(1150, referenceProgram.getGlobalNetPosition("10YBE----------2"));

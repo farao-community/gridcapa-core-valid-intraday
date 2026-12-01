@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,7 +29,6 @@ import static org.mockito.Mockito.when;
 
 class ComputeUtilsTest {
 
-    private static final String FRANCE_EI_CODE = "10YFR-RTE------C";
     private static final String DE_HVDC_EI_CODE = "22Y201903145---4";
 
     @Test
@@ -37,7 +37,7 @@ class ComputeUtilsTest {
         when(coreHub.country()).thenReturn(Country.FR);
         when(coreHub.isHvdcHub()).thenReturn(false);
         final EICode eiCodeFromHub = ComputeUtils.getEICodeFromHub(coreHub);
-        Assertions.assertThat(eiCodeFromHub).isEqualTo(new EICode(FRANCE_EI_CODE));
+        Assertions.assertThat(eiCodeFromHub).isEqualTo(new EICode(FRENCH_TSO_EIC));
     }
 
     @Test
@@ -69,7 +69,7 @@ class ComputeUtilsTest {
     @Test
     void getEICodeFromClusterVerticeCodeKnownCountry() {
         final EICode eiCodeFromHub1 = ComputeUtils.getEICodeFromClusterVerticeCode("FR");
-        Assertions.assertThat(eiCodeFromHub1).isEqualTo(new EICode(FRANCE_EI_CODE));
+        Assertions.assertThat(eiCodeFromHub1).isEqualTo(new EICode(FRENCH_TSO_EIC));
     }
 
     @Test
@@ -115,7 +115,7 @@ class ComputeUtilsTest {
         final List<CoreHub> coreHubs = hubs.getCoreHubs();
         final Map<String, Double> globalNetPostionsByEICode = ComputeUtils.getGlobalNetPostionsByEICode(referenceProgram, coreHubs);
         assertThat(globalNetPostionsByEICode).hasSize(coreHubs.size())
-                .containsEntry(FRANCE_EI_CODE, 125.0)
+                .containsEntry(FRENCH_TSO_EIC, 125.0)
                 .containsEntry(DE_HVDC_EI_CODE, 125.0);
         assertThat(globalNetPostionsByEICode.get("ANYTHING")).isNull();
     }

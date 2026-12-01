@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getIdsFromSelectedVertexData;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestCnecRamSelectedVertices;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestVertices;
@@ -218,6 +219,6 @@ class VerticesSelectorTest {
 
     private Map<String, Double> getMarketPrositions() {
         // net positions : FR = -300 , BE = 600, DE_AL = -300
-        return Map.of("10YFR-RTE------C", -300.0, "10YBE----------2", 600.0, "22Y201903145---4", -300.0);
+        return Map.of(FRENCH_TSO_EIC, -300.0, "10YBE----------2", 600.0, "22Y201903145---4", -300.0);
     }
 }

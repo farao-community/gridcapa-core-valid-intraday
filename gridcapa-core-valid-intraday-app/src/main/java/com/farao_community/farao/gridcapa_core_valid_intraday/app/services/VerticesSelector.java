@@ -93,9 +93,9 @@ public class VerticesSelector {
                                 final Map<String, Double> globalNetPostions,
                                 final List<CnecRamBranchData> cnecRamBranchData,
                                 final Double ponderation,
-                                final boolean isCalculateDeltaNpHub) {
+                                final boolean shouldCalculateDeltaNpHub) {
 
-        final Map<String, Double> deltaNpHubMap = isCalculateDeltaNpHub
+        final Map<String, Double> deltaNpHubMap = shouldCalculateDeltaNpHub
                 ? getDeltaNpHubMap(coreHubs, importedVertices)
                 : gerDefaultDeltaNpHubMap();
         final Map<String, Double> kHub = calculateKHub(coreHubs, cnecRamBranchData);

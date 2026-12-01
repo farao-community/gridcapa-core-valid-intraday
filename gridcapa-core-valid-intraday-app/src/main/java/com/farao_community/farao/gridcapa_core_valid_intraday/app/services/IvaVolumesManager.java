@@ -23,12 +23,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static java.math.BigDecimal.ZERO;
 
 public class IvaVolumesManager {
     private static final String FR = "FR";
-    private static final String FRENCH_TSO_EIC = "10YFR-RTE------C";
-
     private final List<Vertex> vertices;
     private final BigDecimal frenchMarketGlobalNetPosition;
     private final Map<String, BigDecimal> ptdfsZsByBranch;
