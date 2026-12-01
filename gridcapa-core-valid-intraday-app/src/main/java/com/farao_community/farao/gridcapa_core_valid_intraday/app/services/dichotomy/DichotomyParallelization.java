@@ -16,7 +16,9 @@ import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
@@ -34,20 +36,20 @@ public class DichotomyParallelization {
         this.businessLogger = businessLogger;
     }
 
-    public List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> launchDichotomy(final List<Vertex> vertices,
+    public Map<Vertex, DichotomyResult<RaoSuccessResponse>> launchDichotomy(final List<Vertex> vertices,
                                                                                    final CoreValidIntradayRequest coreValidIntradayRequest,
                                                                                    final ShiftStudyPointData shiftStudyPointData) {
 
         businessLogger.info("[START] - Starting all dichotomies");
         final List<Pair<Vertex, Future<DichotomyResult<RaoSuccessResponse>>>> futures = new ArrayList<>();
-        final List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> results = new ArrayList<>();
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = new HashMap<>();
         vertices.forEach(vertex -> futures.add(Pair.of(vertex, worker.runDichotomyForOneVertex(vertex,
                                                                                                coreValidIntradayRequest,
                                                                                                shiftStudyPointData)))
         );
         futures.forEach(future -> {
             try {
-                results.add(Pair.of(future.getKey(), waitAndGet(future)));
+                results.put(future.getKey(), waitAndGet(future));
             } catch (InterruptedException e) {
                 businessLogger.info("[INTERRUPTED] - All dichotomies are interrupted");
                 futures.forEach(f -> f.getValue().cancel(true));

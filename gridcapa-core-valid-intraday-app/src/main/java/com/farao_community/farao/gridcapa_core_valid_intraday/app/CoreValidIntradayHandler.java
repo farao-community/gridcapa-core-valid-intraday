@@ -15,11 +15,11 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreVal
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.SelectedVertexData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
-import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dichotomy.DichotomyParallelization;
-import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CnecRamMapper;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileImporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.PrefilterVertices;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.VerticesSelector;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dichotomy.DichotomyParallelization;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CnecRamMapper;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.FlowBasedDomainDocument;
 import com.powsybl.commons.report.ReportNode;
@@ -31,7 +31,6 @@ import com.powsybl.openrao.commons.EICode;
 import com.powsybl.openrao.data.crac.io.fbconstraint.FbConstraintCreationContext;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
-import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
@@ -113,7 +112,7 @@ public class CoreValidIntradayHandler {
         //save network to be able to have different copies per vertex
         fileExporter.saveNetworkForTimestamp(network, coreValidIntradayRequest.getTimestamp());
         //run parallel dichotomy on every chosen vertex
-        final List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
                 getVerticesFromSelectedVertexData(ponderatedSelection),
                 coreValidIntradayRequest,
                 shiftStudyPointData

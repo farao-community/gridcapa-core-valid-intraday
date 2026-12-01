@@ -11,11 +11,11 @@ import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
-import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestVertices;
@@ -42,14 +42,14 @@ class DichotomyParallelizationTest {
 
         final DichotomyParallelization dichotomyParallelization = new DichotomyParallelization(worker, businessLogger);
         final List<Vertex> testVertices = getTestVertices();
-        final List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> results = dichotomyParallelization.launchDichotomy(testVertices, request, shiftStudyPointData);
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = dichotomyParallelization.launchDichotomy(testVertices, request, shiftStudyPointData);
 
         verify(worker, times(testVertices.size())).runDichotomyForOneVertex(any(), any(), any());
         assertThat(results).hasSameSizeAs(testVertices);
         results.forEach(
-                result -> {
-                    assertThat(result.getValue().isRaoFailed()).isTrue();
-                    assertThat(result.getValue().getRaoFailureMessage()).isEqualTo(FAILED);
+                (vertex, result) -> {
+                    assertThat(result.isRaoFailed()).isTrue();
+                    assertThat(result.getRaoFailureMessage()).isEqualTo(FAILED);
                 }
         );
     }
@@ -68,14 +68,14 @@ class DichotomyParallelizationTest {
 
         final DichotomyParallelization dichotomyParallelization = new DichotomyParallelization(worker, businessLogger);
         final List<Vertex> testVertices = getTestVertices();
-        final List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> results = dichotomyParallelization.launchDichotomy(testVertices, request, shiftStudyPointData);
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = dichotomyParallelization.launchDichotomy(testVertices, request, shiftStudyPointData);
 
         verify(worker, times(testVertices.size())).runDichotomyForOneVertex(any(), any(), any());
         assertThat(results).hasSameSizeAs(testVertices);
         results.forEach(
-                result -> {
-                    assertThat(result.getValue().isRaoFailed()).isFalse();
-                    assertThat(result.getValue().getRaoFailureMessage()).isNull();
+                (vertex, result) -> {
+                    assertThat(result.isRaoFailed()).isFalse();
+                    assertThat(result.getRaoFailureMessage()).isNull();
                 }
         );
     }
