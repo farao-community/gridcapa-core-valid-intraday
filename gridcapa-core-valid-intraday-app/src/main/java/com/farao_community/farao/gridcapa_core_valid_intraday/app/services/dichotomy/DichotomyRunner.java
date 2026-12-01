@@ -38,7 +38,7 @@ public class DichotomyRunner {
     private static final HalfRangeFromMaxDivisionIndexStrategy<RaoSuccessResponse> HALF_INDEX_STRATEGY_CONFIGURATION = new HalfRangeFromMaxDivisionIndexStrategy<>();
     private final DichotomyConfiguration dichotomyConfiguration;
     private final CoreHubsConfiguration coreHubsConfiguration;
-    private final DateTimeFormatter networkFormatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm_'network.xiidm'");
+    private static final DateTimeFormatter NETWORK_FILE_NAME_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm_'network.xiidm'");
     private final MinioAdapter minioAdapter;
     private final FileImporter fileImporter;
     private final FileExporter fileExporter;
@@ -92,7 +92,7 @@ public class DichotomyRunner {
     }
 
     private Network loadNetworkFromMinio(OffsetDateTime targetDateTime) {
-        final String fileName = networkFormatter.format(targetDateTime);
+        final String fileName = NETWORK_FILE_NAME_FORMAT.format(targetDateTime);
         try (InputStream xiidm = minioAdapter.getFile("XIIDM/" + fileName)) {
             return Network.read(fileName, xiidm);
         } catch (IOException e) {

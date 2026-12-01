@@ -7,7 +7,6 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.dichotomy;
 
 import com.farao_community.farao.dichotomy.api.NetworkShifter;
-import com.farao_community.farao.dichotomy.api.exceptions.GlskLimitationException;
 import com.farao_community.farao.dichotomy.api.exceptions.ShiftingException;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
@@ -63,7 +62,7 @@ public class CoreValidNetworkShifter implements NetworkShifter {
 
     @Override
     public void shiftNetwork(final double stepValue,
-                             final Network network) throws GlskLimitationException, ShiftingException {
+                             final Network network) throws ShiftingException {
         final int vertexId = vertex.vertexId();
         LOGGER.info("Running computation study point for vertex {} ", vertexId);
         final ZonalData<Scalable> scalableZonalData = shiftStudyPointData.scalableZonalData();
@@ -93,7 +92,7 @@ public class CoreValidNetworkShifter implements NetworkShifter {
             try {
                 final String zoneEiCode = getEICodeFromClusterVerticeCode(clusterVerticeCode).getAreaCode();
                 final Double zoneNetPosition = coreNetPositions.getOrDefault(zoneEiCode, 0.);
-                double shift = (netPosition * stepValue) - zoneNetPosition;
+                final double shift = (netPosition * stepValue) - zoneNetPosition;
                 LOGGER.info("Shift for zone {} with EICode {} : Study point {} | Ref prog {} | variation {}", clusterVerticeCode, zoneEiCode, netPosition, zoneNetPosition, shift);
                 Scalable scalable = scalableZonalData.getData(zoneEiCode);
                 if (scalable != null) {

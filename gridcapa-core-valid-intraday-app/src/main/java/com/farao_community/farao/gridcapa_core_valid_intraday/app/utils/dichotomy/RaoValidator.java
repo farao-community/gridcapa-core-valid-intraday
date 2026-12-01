@@ -7,8 +7,6 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.dichotomy;
 
 import com.farao_community.farao.dichotomy.api.NetworkValidator;
-import com.farao_community.farao.dichotomy.api.exceptions.RaoFailureException;
-import com.farao_community.farao.dichotomy.api.exceptions.RaoInterruptionException;
 import com.farao_community.farao.dichotomy.api.exceptions.ValidationException;
 import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
@@ -52,7 +50,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
 
     @Override
     public DichotomyStepResult<RaoSuccessResponse> validateNetwork(final Network network,
-                                                                   final DichotomyStepResult<RaoSuccessResponse> lastDichotomyStepResult) throws ValidationException, RaoFailureException, RaoInterruptionException {
+                                                                   final DichotomyStepResult<RaoSuccessResponse> lastDichotomyStepResult) throws ValidationException {
         final String scaledNetworkDirPath = generateScaledNetworkDirPath(network);
         final String scaledNetworkName = network.getNameOrId() + ".xiidm";
         final String networkPresignedUrl = fileExporter.saveNetworkInArtifact(network, scaledNetworkDirPath + scaledNetworkName, "", coreValidIntradayRequest.getTimestamp());

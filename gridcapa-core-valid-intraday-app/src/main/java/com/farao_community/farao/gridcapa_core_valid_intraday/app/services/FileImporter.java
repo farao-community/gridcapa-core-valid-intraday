@@ -89,7 +89,7 @@ public class FileImporter {
     }
 
     public Crac importCracFromJson(final String cracUrl, final Network network) {
-        try (InputStream is = urlValidationService.openUrlStream(cracUrl)) {
+        try (final InputStream is = urlValidationService.openUrlStream(cracUrl)) {
             return Crac.read(getFilenameFromUrl(cracUrl), is, network);
         } catch (IOException e) {
             throw new CoreValidIntradayInvalidDataException(String.format("Error importing CRAC from JSON from URL %s", cracUrl), e);
@@ -97,7 +97,7 @@ public class FileImporter {
     }
 
     public RaoResult importRaoResult(final String raoResultUrl, final Crac crac) {
-        try (InputStream is = urlValidationService.openUrlStream(raoResultUrl)) {
+        try (final InputStream is = urlValidationService.openUrlStream(raoResultUrl)) {
             return new RaoResultJsonImporter().importData(is, crac);
         } catch (IOException e) {
             throw new CoreValidIntradayInvalidDataException(String.format("Error importing RAO result from URL %s", raoResultUrl), e);

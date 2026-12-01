@@ -82,13 +82,13 @@ public class FileExporter {
     public String saveCracInJsonFormat(final Crac crac, final OffsetDateTime timestamp) {
         final MemDataSource memDataSource = new MemDataSource();
         final String jsonCracFileName = String.format("crac_%s.json", removeIllegalCharacter(timestamp.toString()));
-        try (OutputStream os = memDataSource.newOutputStream(jsonCracFileName, false)) {
+        try (final OutputStream os = memDataSource.newOutputStream(jsonCracFileName, false)) {
             crac.write(JSON, os);
         } catch (IOException e) {
             throw new CoreValidIntradayInternalException("Error while trying to save converted CRAC file.", e);
         }
         final String cracPath = String.format(ARTIFACTS_S_PATH, jsonCracFileName);
-        try (InputStream is = memDataSource.newInputStream(jsonCracFileName)) {
+        try (final InputStream is = memDataSource.newInputStream(jsonCracFileName)) {
             minioAdapter.uploadArtifact(cracPath, is);
         } catch (IOException e) {
             throw new CoreValidIntradayInternalException("Error while trying to upload converted CRAC file.", e);

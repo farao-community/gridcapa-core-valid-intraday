@@ -113,9 +113,11 @@ public class CoreValidIntradayHandler {
         //save network to be able to have different copies per vertex
         fileExporter.saveNetworkForTimestamp(network, coreValidIntradayRequest.getTimestamp());
         //run parallel dichotomy on every chosen vertex
-        final List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> raoResultByVertex = dichotomyParallelization.launchDichotomy(getVerticesFromSelectedVertexData(ponderatedSelection),
-                                                                                                                                   coreValidIntradayRequest,
-                                                                                                                                   shiftStudyPointData);
+        final List<Pair<Vertex, DichotomyResult<RaoSuccessResponse>>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
+                getVerticesFromSelectedVertexData(ponderatedSelection),
+                coreValidIntradayRequest,
+                shiftStudyPointData
+        );
         //TODO output IVAs
         return coreValidIntradayRequest.getId();
     }
