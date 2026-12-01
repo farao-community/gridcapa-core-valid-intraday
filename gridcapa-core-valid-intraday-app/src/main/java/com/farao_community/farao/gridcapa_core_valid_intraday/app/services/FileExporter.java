@@ -59,7 +59,7 @@ public class FileExporter {
         try (final InputStream is = getNetworkInputStreamInXiidmFormat(network)) {
             minioAdapter.uploadArtifactForTimestamp(networkFilePath, is, TARGET_PROCESS, fileType, processTargetDateTime);
         } catch (IOException e) {
-            throw new CoreValidIntradayInternalException("Error while trying to save network into artefact", e);
+            throw new CoreValidIntradayInternalException("Error while trying to save network into artifact", e);
         }
         return minioAdapter.generatePreSignedUrl(networkFilePath);
     }
