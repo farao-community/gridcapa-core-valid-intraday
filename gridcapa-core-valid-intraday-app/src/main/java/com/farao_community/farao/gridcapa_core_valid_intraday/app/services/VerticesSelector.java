@@ -86,11 +86,11 @@ public class VerticesSelector {
      * Scores the vertices based on distance
      *
      * @param importedVertices  all considered vertices
-     * @param globalNetPostions contains the market positions
+     * @param globalNetPositions contains the market positions
      * @param ponderation       the distance ponderation for scoring
      */
     public void orderByDistance(final List<SelectedVertexData> importedVertices,
-                                final Map<String, Double> globalNetPostions,
+                                final Map<String, Double> globalNetPositions,
                                 final List<CnecRamBranchData> cnecRamBranchData,
                                 final Double ponderation,
                                 final boolean shouldCalculateDeltaNpHub) {
@@ -100,7 +100,7 @@ public class VerticesSelector {
                 : gerDefaultDeltaNpHubMap();
         final Map<String, Double> kHub = calculateKHub(coreHubs, cnecRamBranchData);
         List<SelectedVertexData> orderedList = importedVertices.stream()
-                .map(vertex -> vertexAndMarketDistance(globalNetPostions, vertex, deltaNpHubMap, kHub))
+                .map(vertex -> vertexAndMarketDistance(globalNetPositions, vertex, deltaNpHubMap, kHub))
                 .sorted(comparingDouble(SelectedVertexData::getDistanceNorm))
                 .toList();
 
@@ -113,15 +113,15 @@ public class VerticesSelector {
      * Scores the vertices based on angle
      *
      * @param importedVertices  all considered vertices
-     * @param globalNetPostions contains the market positions
+     * @param globalNetPositions contains the market positions
      * @param ponderation       the angle ponderation for scoring
      */
     public void orderByAngle(final List<SelectedVertexData> importedVertices,
-                             final Map<String, Double> globalNetPostions,
+                             final Map<String, Double> globalNetPositions,
                              final Double ponderation) {
 
         List<SelectedVertexData> orderedList = importedVertices.stream()
-                .map(v -> vertexAndMarketAngleDistance(globalNetPostions, v))
+                .map(v -> vertexAndMarketAngleDistance(globalNetPositions, v))
                 .sorted(comparingDouble(SelectedVertexData::getDirectionNorm))
                 .toList();
 
@@ -316,11 +316,11 @@ public class VerticesSelector {
     }
 
     /**
-     * @param globalNetPostions  contains the market positions
+     * @param globalNetPositions  contains the market positions
      * @param selectedVertexData the considered selectedVertexData
      * @return the selectedVertexData and its distance from the market
      */
-    private SelectedVertexData vertexAndMarketDistance(final Map<String, Double> globalNetPostions,
+    private SelectedVertexData vertexAndMarketDistance(final Map<String, Double> globalNetPositions,
                                                        final SelectedVertexData selectedVertexData,
                                                        final Map<String, Double> deltaNpHubMap,
                                                        final Map<String, Double> kHub) {
@@ -330,7 +330,7 @@ public class VerticesSelector {
         // global distance² = sum_over_hub(deltaNpHub * k_hub * [1D distance]²)
         double sumOfWeightedSquared = 0.0;
         for (final CoreHub hub : coreHubs) {
-            final Double marketPos = globalNetPostions.get(getEICodeFromHub(hub).getAreaCode());
+            final Double marketPos = globalNetPositions.get(getEICodeFromHub(hub).getAreaCode());
             final Integer vertexPos = vertexPositions.get(hub.clusterVerticeCode());
 
             if (vertexPos == null) {
@@ -349,11 +349,11 @@ public class VerticesSelector {
     }
 
     /**
-     * @param globalNetPostions  contains the market positions
+     * @param globalNetPositions  contains the market positions
      * @param selectedVertexData the considered selectedVertexData
      * @return the selectedVertexData and its distance from the market by direction and angle (uses cosinus)
      */
-    private SelectedVertexData vertexAndMarketAngleDistance(final Map<String, Double> globalNetPostions,
+    private SelectedVertexData vertexAndMarketAngleDistance(final Map<String, Double> globalNetPositions,
                                                             final SelectedVertexData selectedVertexData) {
 
         final Map<String, Integer> vertexPositions = selectedVertexData.getVertex().coordinates();
@@ -363,7 +363,7 @@ public class VerticesSelector {
         double normVertex = 0.0;
         double normMarket = 0.0;
         for (final CoreHub hub : coreHubs) {
-            final Double marketPos = globalNetPostions.get(getEICodeFromHub(hub).getAreaCode());
+            final Double marketPos = globalNetPositions.get(getEICodeFromHub(hub).getAreaCode());
             final Integer vertexPosition = vertexPositions.get(hub.clusterVerticeCode());
 
             if (vertexPosition == null) {

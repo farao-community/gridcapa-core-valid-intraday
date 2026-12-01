@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPostionsByEICode;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 
 /**
@@ -97,15 +97,15 @@ public class CoreValidIntradayHandler {
         }
         //select vertices
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
-        final Map<String, Double> globalNetPostions = getGlobalNetPostionsByEICode(marketPoints, coreHubsConfiguration.getCoreHubs());
-        final List<Vertex> prefilteredVertices = prefilterVertices.prefilterVertices(targetProcessDateTime, globalNetPostions, network, importedVertices, coreValidIntradayTaskParameters);
+        final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubsConfiguration.getCoreHubs());
+        final List<Vertex> prefilteredVertices = prefilterVertices.prefilterVertices(targetProcessDateTime, globalNetPositions, network, importedVertices, coreValidIntradayTaskParameters);
         businessLogger.info("Prefiltered Vertices count: {}", prefilteredVertices.size());
-        final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPostions, cnecRamBranchData, coreValidIntradayTaskParameters);
+        final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPositions, cnecRamBranchData, coreValidIntradayTaskParameters);
         final String logVerticesPonderated = logVertices(ponderatedSelection);
         businessLogger.info("Selected Vertices are : {}", logVerticesPonderated);
         //TODO calculate IVA stuff
         final ShiftStudyPointData shiftStudyPointData = fillStudyPointData(coreValidIntradayRequest.getTimestamp(),
-                                                                           globalNetPostions,
+                                                                           globalNetPositions,
                                                                            glskDocument,
                                                                            network,
                                                                            fbConstraintCreationContext);
@@ -137,7 +137,7 @@ public class CoreValidIntradayHandler {
     }
 
     private ShiftStudyPointData fillStudyPointData(final OffsetDateTime timestamp,
-                                                   final Map<String, Double> globalNetPostions,
+                                                   final Map<String, Double> globalNetPositions,
                                                    final GlskDocument glskDocument,
                                                    final Network network,
                                                    final FbConstraintCreationContext cracCreationContext) {
@@ -145,6 +145,6 @@ public class CoreValidIntradayHandler {
         final String jsonCracUrl = fileExporter.saveCracInJsonFormat(cracCreationContext.getCrac(), timestamp);
         final RaoParameters raoParameters = RaoParameters.load(ReportNode.NO_OP);
         final String raoParametersUrl = fileExporter.saveRaoParametersAndGetUrl(raoParameters);
-        return new ShiftStudyPointData(globalNetPostions, scalableZonalData, cracCreationContext, jsonCracUrl, raoParametersUrl);
+        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, cracCreationContext, jsonCracUrl, raoParametersUrl);
     }
 }

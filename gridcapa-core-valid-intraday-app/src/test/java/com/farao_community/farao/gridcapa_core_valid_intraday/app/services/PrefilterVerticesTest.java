@@ -165,7 +165,7 @@ class PrefilterVerticesTest {
     private Map<String, Double> getGlobalNetPositions() {
         final CoreValidIntradayFileResource refProgFile = createFileResource("refprog", getClass().getResource("/20210723-FID2-632-v2-10V1001C--00264T-to-10V1001C--00085T.xml"));
         ReferenceProgram refProg =  fileImporter.importReferenceProgram(refProgFile, TEST_DATE_TIME);
-        return ComputeUtils.getGlobalNetPostionsByEICode(refProg, coreHubsConfiguration.getCoreHubs());
+        return ComputeUtils.getGlobalNetPositionsByEICode(refProg, coreHubsConfiguration.getCoreHubs());
     }
 
     private Network getTestNetwork() {

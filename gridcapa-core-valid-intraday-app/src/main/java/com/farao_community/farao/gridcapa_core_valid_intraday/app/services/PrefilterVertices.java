@@ -68,9 +68,9 @@ public class PrefilterVertices {
     }
 
     private List<Vertex> historicPositionsFilter(final OffsetDateTime targetProcessDateTime,
-                                                 final Map<String, Double> globalNetPostions,
+                                                 final Map<String, Double> globalNetPositions,
                                                  final List<Vertex> projectedVertices) {
-        final Map<CoreHub, NetPositionHistory> nphByCoreHub = getAndUpdateNetPositionHistory(targetProcessDateTime, globalNetPostions);
+        final Map<CoreHub, NetPositionHistory> nphByCoreHub = getAndUpdateNetPositionHistory(targetProcessDateTime, globalNetPositions);
         return projectedVertices.stream()
                 .filter(vertex -> isVertexInNpBounds(vertex, nphByCoreHub))
                 .toList();
@@ -116,21 +116,21 @@ public class PrefilterVertices {
     }
 
     private Map<CoreHub, NetPositionHistory> getAndUpdateNetPositionHistory(final OffsetDateTime targetProcessDateTime,
-                                                                            final Map<String, Double> globalNetPostions) {
+                                                                            final Map<String, Double> globalNetPositions) {
         final Set<NetPositionHistory> npHistory = netPositionHistoryService.getNpHistoryForTimestamp(targetProcessDateTime);
         final Map<CoreHub, NetPositionHistory> coreHubNphs = mapCoreHubsToNetPositionHistories(npHistory);
         final Set<NetPositionHistory> npHistoryToSave = coreHubNphs.entrySet()
                 .stream()
-                .map(entry -> updateMarketPositionValues(globalNetPostions, entry.getKey(), entry.getValue()))
+                .map(entry -> updateMarketPositionValues(globalNetPositions, entry.getKey(), entry.getValue()))
                 .collect(Collectors.toSet());
         netPositionHistoryService.saveAll(npHistoryToSave);
         return coreHubNphs;
     }
 
-    private static NetPositionHistory updateMarketPositionValues(final Map<String, Double> globalNetPostions,
+    private static NetPositionHistory updateMarketPositionValues(final Map<String, Double> globalNetPositions,
                                                                  final CoreHub coreHub,
                                                                  final NetPositionHistory netPositionHistory) {
-        final double marketPos = globalNetPostions.get(new EICode(coreHub.country()).getAreaCode());
+        final double marketPos = globalNetPositions.get(new EICode(coreHub.country()).getAreaCode());
         if (netPositionHistory.getMaximumNetPosition() < marketPos) {
             netPositionHistory.setMaximumNetPosition(marketPos);
         }

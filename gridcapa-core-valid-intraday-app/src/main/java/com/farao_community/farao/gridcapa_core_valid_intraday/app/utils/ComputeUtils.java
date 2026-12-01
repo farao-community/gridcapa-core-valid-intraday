@@ -69,8 +69,8 @@ public final class ComputeUtils {
         return () -> new CoreValidIntradayInvalidDataException(message.formatted(args));
     }
 
-    public static Map<String, Double> getGlobalNetPostionsByEICode(final ReferenceProgram referenceProgram,
-                                                                   final List<CoreHub> coreHubs) {
+    public static Map<String, Double> getGlobalNetPositionsByEICode(final ReferenceProgram referenceProgram,
+                                                                    final List<CoreHub> coreHubs) {
         return coreHubs.stream()
                 .map(ComputeUtils::getEICodeFromHub)
                 .collect(Collectors.toMap(
