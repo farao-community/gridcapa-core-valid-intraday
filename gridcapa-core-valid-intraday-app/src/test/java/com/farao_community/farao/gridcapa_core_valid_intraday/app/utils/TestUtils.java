@@ -163,6 +163,14 @@ public final class TestUtils {
         return List.of(cnec1, cnec2);
     }
 
+    public static List<CnecRamBranchData> getTestCnecRamIvas() {
+        final CnecRamBranchData cnec1 = new CnecRamBranchData("id1", 1450, 157, 1500, true, true, true, Map.of("FR", BigDecimal.valueOf(.3345), "BE", BigDecimal.valueOf(0.156), "DE_AL", BigDecimal.valueOf(.78)));
+        final CnecRamBranchData cnec2 = new CnecRamBranchData("id2", 3450, 257, 2800, true, true, true, Map.of("FR", BigDecimal.valueOf(.345), "BE", BigDecimal.valueOf(0.256), "DE_AL", BigDecimal.valueOf(.78)));
+        final CnecRamBranchData cnec3 = new CnecRamBranchData("id3", 3450, 257, 4000, false, true, true, Map.of("FR", BigDecimal.valueOf(.5), "BE", BigDecimal.valueOf(0.75), "DE_AL", BigDecimal.valueOf(.12)));
+
+        return List.of(cnec1, cnec2, cnec3);
+    }
+
     public static List<Integer> getIdsFromSelectedVertexData(final List<SelectedVertexData> vertices) {
         return vertices.stream().map(v -> v.getVertex().vertexId()).toList();
     }
