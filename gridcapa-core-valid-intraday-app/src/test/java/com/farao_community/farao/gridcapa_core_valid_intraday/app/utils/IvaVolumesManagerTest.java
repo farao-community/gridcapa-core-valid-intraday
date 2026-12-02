@@ -30,7 +30,8 @@ class IvaVolumesManagerTest {
     @Test
     void computeTotalIvasTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(mock(DichotomyStepResult.class));
+        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
+        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
         when(dichotomoyResult.getHighestValidStepValue()).thenReturn(0.5);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
@@ -65,7 +66,8 @@ class IvaVolumesManagerTest {
     @Test
     void computeProjectedIvasTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(mock(DichotomyStepResult.class));
+        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
+        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
 
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
@@ -101,7 +103,8 @@ class IvaVolumesManagerTest {
     void computeSharedIvasTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
         when(dichotomoyResult.getHighestValidStepValue()).thenReturn(0.5);
-        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(mock(DichotomyStepResult.class));
+        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
+        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
