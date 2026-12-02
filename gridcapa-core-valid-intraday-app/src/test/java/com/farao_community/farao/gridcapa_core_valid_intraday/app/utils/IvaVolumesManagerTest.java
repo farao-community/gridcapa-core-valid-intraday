@@ -38,7 +38,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(totalIvas.get("id1")).isBetween(BigDecimal.valueOf(1600), BigDecimal.valueOf(1650));
             assertThat(totalIvas.get("id2")).isBetween(BigDecimal.valueOf(2900), BigDecimal.valueOf(3000));
             assertThat(totalIvas.get("id3")).isBetween(BigDecimal.valueOf(4500), BigDecimal.valueOf(4510));
@@ -55,7 +55,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(totalIvas.get("id1")).isZero();
             assertThat(totalIvas.get("id2")).isZero();
             assertThat(totalIvas.get("id3")).isZero();
@@ -73,7 +73,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = ivaVolumesManager.computeProjectedIvas();
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(projectedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
             assertThat(projectedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
             assertThat(projectedIvas.get("id3", String.valueOf(v.vertexId()))).isNotZero();
@@ -90,7 +90,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = ivaVolumesManager.computeProjectedIvas();
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(projectedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
             assertThat(projectedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
             assertThat(projectedIvas.get("id3", String.valueOf(v.vertexId()))).isZero();
@@ -108,7 +108,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(sharedIvas.get("id1", String.valueOf(v.vertexId()))).isBetween(BigDecimal.valueOf(1500), BigDecimal.valueOf(1700));
             assertThat(sharedIvas.get("id2", String.valueOf(v.vertexId()))).isBetween(BigDecimal.valueOf(2700), BigDecimal.valueOf(3000));
             assertThat(sharedIvas.get("id3", String.valueOf(v.vertexId()))).isBetween(BigDecimal.valueOf(100), BigDecimal.valueOf(300));
@@ -125,7 +125,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(sharedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
             assertThat(sharedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
             assertThat(sharedIvas.get("id3", String.valueOf(v.vertexId()))).isZero();
@@ -142,7 +142,7 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
-        for(final Vertex v : testVertices) {
+        for (final Vertex v : testVertices) {
             assertThat(sharedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
             assertThat(sharedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
             assertThat(sharedIvas.get("id3", String.valueOf(v.vertexId()))).isZero();
