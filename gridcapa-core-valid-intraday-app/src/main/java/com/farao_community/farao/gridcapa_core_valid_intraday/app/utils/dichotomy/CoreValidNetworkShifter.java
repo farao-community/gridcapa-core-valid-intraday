@@ -48,16 +48,18 @@ public class CoreValidNetworkShifter implements NetworkShifter {
     private final List<CoreHub> coreHubs;
     private final Vertex vertex;
     private final ShiftStudyPointData shiftStudyPointData;
+    private final Logger businessLogger;
     private final LoadFlowParameters loadFlowParameters;
 
     public CoreValidNetworkShifter(final CoreHubsConfiguration coreHubsConfiguration,
                                    final Vertex vertex,
                                    final ShiftStudyPointData shiftStudyPointData,
-                                   final LoadFlowParameters loadFlowParameters) {
+                                   final Logger businessLogger) {
         this.coreHubs = Collections.unmodifiableList(coreHubsConfiguration.getCoreHubs());
         this.vertex = vertex;
         this.shiftStudyPointData = shiftStudyPointData;
-        this.loadFlowParameters = loadFlowParameters;
+        this.businessLogger = businessLogger;
+        this.loadFlowParameters = LoadFlowParameters.load();
     }
 
     @Override
@@ -65,6 +67,7 @@ public class CoreValidNetworkShifter implements NetworkShifter {
                              final Network network) throws ShiftingException {
         final int vertexId = vertex.vertexId();
         LOGGER.info("Running computation study point for vertex {} ", vertexId);
+        businessLogger.info("[SHIFT] Shifting network for vertex {}, to step value {}", vertexId, stepValue);
         final ZonalData<Scalable> scalableZonalData = shiftStudyPointData.scalableZonalData();
         final Map<String, Double> coreNetPositions = shiftStudyPointData.netPositions();
         try {
@@ -73,12 +76,12 @@ public class CoreValidNetworkShifter implements NetworkShifter {
             resetInitialPminPmax(network, scalableZonalData, initGenerators);
             final LoadFlowResult result = runLoadFlow(network, loadFlowParameters);
             if (result.isFailed()) {
-                LOGGER.error("Loadflow computation diverged on network '{}' for vertex {}", network.getId(), vertexId);
+                businessLogger.error("[SHIFT] Loadflow computation diverged on network '{}' for vertex {}", network.getId(), vertexId);
                 throw new ShiftingException("Load flow computation diverged during balancing adjustment", BALANCE_LOADFLOW_DIVERGENCE);
             }
         } catch (Exception e) {
-            final String errorMessage = String.format("Error during study point shift computation on vertex %s", vertexId);
-            LOGGER.error(errorMessage, e);
+            final String errorMessage = String.format("[SHIFT] Error during study point shift computation on vertex %s", vertexId);
+            businessLogger.error(errorMessage, e);
             throw new ShiftingException(errorMessage, e);
         }
     }
@@ -93,7 +96,7 @@ public class CoreValidNetworkShifter implements NetworkShifter {
                 final String zoneEiCode = getEICodeFromClusterVerticeCode(clusterVerticeCode).getAreaCode();
                 final Double zoneNetPosition = coreNetPositions.getOrDefault(zoneEiCode, 0.);
                 final double shift = (netPosition * stepValue) - zoneNetPosition;
-                LOGGER.info("Shift for zone {} with EICode {} : Study point {} | Ref prog {} | variation {}", clusterVerticeCode, zoneEiCode, netPosition, zoneNetPosition, shift);
+                businessLogger.info("[SHIFT] for zone {} with EICode {} : Study point {} | Ref prog {} | variation {}", clusterVerticeCode, zoneEiCode, netPosition, zoneNetPosition, shift);
                 final Scalable scalable = scalableZonalData.getData(zoneEiCode);
                 if (scalable != null) {
                     scalable.scale(network, shift, SCALING_PARAMETERS);

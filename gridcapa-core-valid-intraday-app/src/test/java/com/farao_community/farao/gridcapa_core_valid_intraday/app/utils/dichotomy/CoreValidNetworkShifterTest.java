@@ -17,8 +17,8 @@ import com.powsybl.iidm.modification.scalable.Scalable;
 import com.powsybl.iidm.network.Generator;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.iidm.network.VariantManager;
-import com.powsybl.loadflow.LoadFlowParameters;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -39,10 +39,11 @@ class CoreValidNetworkShifterTest {
         final TestUtils.TestCoreHubReducedRealConf coreHubConf = new TestUtils.TestCoreHubReducedRealConf();
         final Vertex vertex = TestUtils.getSingleVertex();
         final ShiftStudyPointData shiftStudyPointData = mock(ShiftStudyPointData.class);
+        final Logger businessLogger = mock(Logger.class);
         final GlskDocument glskDocument = GlskDocumentImporters.importGlsk(Objects.requireNonNull(getClass().getResourceAsStream("/shift/glsk_proportional_12nodes_hvdc.xml")));
         when(shiftStudyPointData.netPositions()).thenReturn(Map.of(FRENCH_TSO_EIC, 2000.0, "10YBE----------2", 6000.0, "10YCB-GERMANY--8", 8000.0));
 
-        CoreValidNetworkShifter coreValidNetworkShifter = new CoreValidNetworkShifter(coreHubConf, vertex, shiftStudyPointData, LoadFlowParameters.load());
+        CoreValidNetworkShifter coreValidNetworkShifter = new CoreValidNetworkShifter(coreHubConf, vertex, shiftStudyPointData, businessLogger);
 
         final Network network = Network.read("network_12nodes_disconnected_hvdc.uct", Objects.requireNonNull(getClass().getResourceAsStream("/shift/network_12nodes_disconnected_hvdc.uct")));
         final ZonalData<Scalable> zonalScalable = glskDocument.getZonalScalable(network, offsetDateTime.toInstant());

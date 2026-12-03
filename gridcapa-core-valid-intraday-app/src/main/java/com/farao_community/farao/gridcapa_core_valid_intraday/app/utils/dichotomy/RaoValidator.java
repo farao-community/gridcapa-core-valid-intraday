@@ -31,6 +31,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
     private final RaoRunnerClient raoRunnerClient;
     private final String jsonCracUrl;
     private final String raoParametersUrl;
+    private final Logger businessLogger;
     private static final String ARTIFACTS = "ARTIFACTS";
     private int variantCounter = 0;
 
@@ -39,13 +40,15 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
                         final FileExporter fileExporter,
                         final RaoRunnerClient raoRunnerClient,
                         final String jsonCracUrl,
-                        final String raoParametersUrl) {
+                        final String raoParametersUrl,
+                        final Logger businessLogger) {
         this.fileImporter = fileImporter;
         this.fileExporter = fileExporter;
         this.raoRunnerClient = raoRunnerClient;
         this.coreValidIntradayRequest = coreValidIntradayRequest;
         this.jsonCracUrl = jsonCracUrl;
         this.raoParametersUrl = raoParametersUrl;
+        this.businessLogger = businessLogger;
     }
 
     @Override
@@ -61,7 +64,9 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
             LOGGER.info("RAO response received: {}", abstractRaoResponse);
             if (abstractRaoResponse.isRaoFailed()) {
                 final RaoFailureResponse failureResponse = (RaoFailureResponse) abstractRaoResponse;
-                throw new ValidationException(failureResponse.getErrorMessage());
+                final String errorMessage = failureResponse.getErrorMessage();
+                businessLogger.warn("RAO validation failed: {}", errorMessage);
+                throw new ValidationException(errorMessage);
             }
 
             final RaoSuccessResponse raoResponse = (RaoSuccessResponse) abstractRaoResponse;
