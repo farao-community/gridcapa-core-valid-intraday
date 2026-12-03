@@ -105,7 +105,7 @@ public class CoreValidIntradayHandler {
         final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPositions, cnecRamBranchData, coreValidIntradayTaskParameters);
         final String logVerticesPonderated = logVertices(ponderatedSelection);
         businessLogger.info("Selected Vertices are : {}", logVerticesPonderated);
-        // calculate IVA stuff
+        // shift and dichotomy
         final ShiftStudyPointData shiftStudyPointData = fillStudyPointData(coreValidIntradayRequest.getTimestamp(),
                                                                            globalNetPositions,
                                                                            glskDocument,
@@ -119,6 +119,7 @@ public class CoreValidIntradayHandler {
                 coreValidIntradayRequest,
                 shiftStudyPointData
         );
+        // compute IVAs
         final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, cnecRamBranchData, coreHubsConfiguration);
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         //TODO output IVAs

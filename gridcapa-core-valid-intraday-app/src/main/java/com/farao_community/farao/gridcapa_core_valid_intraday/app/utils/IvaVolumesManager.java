@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.function.Function;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.computeCnecVertexProduct;
 import static java.math.BigDecimal.ZERO;
@@ -45,13 +45,17 @@ public class IvaVolumesManager {
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = computeProjectedIvas();
         final MultiKeyMap<String, BigDecimal> sharedIvas = computeSharedIvas(projectedIvas);
-        return criticalBranches.stream().map(CnecRamBranchData::branchId).collect(toMap(branchId -> branchId, branchId -> getMaxIvaForBranch(branchId, sharedIvas, projectedIvas)));
+        return criticalBranches.stream().map(CnecRamBranchData::branchId)
+                .collect(toMap(Function.identity(), branchId -> getMaxIvaForBranch(branchId, sharedIvas, projectedIvas)));
     }
 
     private BigDecimal getMaxIvaForBranch(final String branchId,
                                           final MultiKeyMap<String, BigDecimal> sharedIvas,
                                           final MultiKeyMap<String, BigDecimal> projectedIvas) {
-        return raoResultByVertex.keySet().stream().map(Vertex::vertexId).map(vertexId -> getTotalIva(branchId, sharedIvas, projectedIvas, vertexId)).max(BigDecimal::compareTo).orElse(ZERO);
+        return raoResultByVertex.keySet().stream().map(Vertex::vertexId)
+                .map(vertexId -> getTotalIva(branchId, sharedIvas, projectedIvas, vertexId))
+                .max(BigDecimal::compareTo)
+                .orElse(ZERO);
     }
 
     private static BigDecimal getTotalIva(final String branchId,
@@ -69,14 +73,15 @@ public class IvaVolumesManager {
      */
     public MultiKeyMap<String, BigDecimal> computeProjectedIvas() {
         final MultiKeyMap<String, BigDecimal> projectedIvasByCnec = new MultiKeyMap<>();
-        criticalBranches.forEach(cnec -> raoResultByVertex.forEach((vertex, result) -> projectedIvasByCnec.put(cnec.branchId(), String.valueOf(vertex.vertexId()), getProjectedIva(cnec, result, vertex))));
+        criticalBranches.forEach(cnec -> raoResultByVertex.forEach(
+                (vertex, result) -> projectedIvasByCnec.put(cnec.branchId(), vertexIdToString(vertex), getProjectedIva(cnec, result, vertex))));
         return projectedIvasByCnec;
     }
 
     private @NotNull BigDecimal getProjectedIva(final CnecRamBranchData cnec,
                                                 final DichotomyResult<RaoSuccessResponse> result,
                                                 final Vertex vertex) {
-        if (Objects.isNull(result.getLowestInvalidStep()) || cnec.presolved()) {
+        if (result.getLowestInvalidStep() == null || cnec.presolved()) {
             return ZERO;
         }
         return getProjectedIvaValue(cnec, vertex);
@@ -89,16 +94,21 @@ public class IvaVolumesManager {
      */
     public MultiKeyMap<String, BigDecimal> computeSharedIvas(MultiKeyMap<String, BigDecimal> projectedIvas) {
         final MultiKeyMap<String, BigDecimal> sharedIvasByCnec = new MultiKeyMap<>();
-        criticalBranches.forEach(cnec -> raoResultByVertex.forEach((vertex, result) -> sharedIvasByCnec.put(cnec.branchId(), String.valueOf(vertex.vertexId()), getSharedIvaValue(cnec, vertex, result, projectedIvas.get(cnec.branchId(), String.valueOf(vertex.vertexId()))))));
+        criticalBranches.forEach(cnec -> raoResultByVertex.forEach(
+                (vertex, result) -> sharedIvasByCnec.put(cnec.branchId(), vertexIdToString(vertex), getSharedIvaValue(cnec, vertex, result, projectedIvas.get(cnec.branchId(), vertexIdToString(vertex))))));
 
         return sharedIvasByCnec;
+    }
+
+    private static String vertexIdToString(final Vertex vertex) {
+        return String.valueOf(vertex.vertexId());
     }
 
     private BigDecimal getSharedIvaValue(final CnecRamBranchData cnec,
                                          final Vertex vertex,
                                          final DichotomyResult<RaoSuccessResponse> result,
                                          final BigDecimal projectedIva) {
-        if (Objects.isNull(result.getLowestInvalidStep())) {
+        if (result.getLowestInvalidStep() == null) {
             return ZERO;
         }
         double highestValidStepValue = result.getHighestValidStepValue();
