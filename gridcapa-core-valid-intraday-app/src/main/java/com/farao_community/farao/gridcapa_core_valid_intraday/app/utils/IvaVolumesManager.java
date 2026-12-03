@@ -52,8 +52,7 @@ public class IvaVolumesManager {
     private BigDecimal getMaxIvaForBranch(final String branchId,
                                           final MultiKeyMap<String, BigDecimal> sharedIvas,
                                           final MultiKeyMap<String, BigDecimal> projectedIvas) {
-        return raoResultByVertex.keySet().stream().map(Vertex::vertexId)
-                .map(vertexId -> getTotalIva(branchId, sharedIvas, projectedIvas, vertexId))
+        return raoResultByVertex.keySet().stream().map(vertex -> getTotalIva(branchId, sharedIvas, projectedIvas, vertex))
                 .max(BigDecimal::compareTo)
                 .orElse(ZERO);
     }
@@ -61,8 +60,9 @@ public class IvaVolumesManager {
     private static BigDecimal getTotalIva(final String branchId,
                                           final MultiKeyMap<String, BigDecimal> sharedIvas,
                                           final MultiKeyMap<String, BigDecimal> projectedIvas,
-                                          final Integer vertexId) {
-        return sharedIvas.get(branchId, String.valueOf(vertexId)).add(projectedIvas.get(branchId, String.valueOf(vertexId)));
+                                          final Vertex vertex) {
+        final String vertexIdAsString = vertexIdToString(vertex);
+        return sharedIvas.get(branchId, vertexIdAsString).add(projectedIvas.get(branchId, vertexIdAsString));
     }
 
     /**
@@ -81,7 +81,7 @@ public class IvaVolumesManager {
     private @NotNull BigDecimal getProjectedIva(final CnecRamBranchData cnec,
                                                 final DichotomyResult<RaoSuccessResponse> result,
                                                 final Vertex vertex) {
-        if (result.getLowestInvalidStep() == null || cnec.presolved()) {
+        if (result.getLowestInvalidStep() == null || cnec.isPresolved()) {
             return ZERO;
         }
         return getProjectedIvaValue(cnec, vertex);
@@ -95,7 +95,11 @@ public class IvaVolumesManager {
     public MultiKeyMap<String, BigDecimal> computeSharedIvas(MultiKeyMap<String, BigDecimal> projectedIvas) {
         final MultiKeyMap<String, BigDecimal> sharedIvasByCnec = new MultiKeyMap<>();
         criticalBranches.forEach(cnec -> raoResultByVertex.forEach(
-                (vertex, result) -> sharedIvasByCnec.put(cnec.branchId(), vertexIdToString(vertex), getSharedIvaValue(cnec, vertex, result, projectedIvas.get(cnec.branchId(), vertexIdToString(vertex))))));
+                (vertex, result) -> {
+                    final String vertexIdAsString = vertexIdToString(vertex);
+                    final BigDecimal sharedIvaValue = getSharedIvaValue(cnec, vertex, result, projectedIvas.get(cnec.branchId(), vertexIdAsString));
+                    sharedIvasByCnec.put(cnec.branchId(), vertexIdAsString, sharedIvaValue);
+                }));
 
         return sharedIvasByCnec;
     }
@@ -115,7 +119,11 @@ public class IvaVolumesManager {
         if (Double.isNaN(highestValidStepValue)) {
             highestValidStepValue = 1.0;
         }
-        return BigDecimal.valueOf(highestValidStepValue).multiply(computeCnecVertexProduct(vertex, cnec, coreHubs)).subtract(BigDecimal.valueOf(cnec.ram()).subtract(projectedIva)).abs();
+        return BigDecimal.valueOf(highestValidStepValue)
+                .multiply(computeCnecVertexProduct(vertex, cnec, coreHubs))
+                .subtract(BigDecimal.valueOf(cnec.ram())
+                                  .subtract(projectedIva))
+                .abs();
     }
 
     private BigDecimal getProjectedIvaValue(final CnecRamBranchData cnec,

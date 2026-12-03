@@ -37,7 +37,7 @@ class CnecRamBranchDataTest {
                 .isEqualTo(AMR);
         Assertions.assertThat(cnecRamBranchData.ram()).isEqualTo(RAM);
         Assertions.assertThat(cnecRamBranchData.isFrench()).isTrue();
-        Assertions.assertThat(cnecRamBranchData.presolved()).isTrue();
+        Assertions.assertThat(cnecRamBranchData.isPresolved()).isTrue();
         Assertions.assertThat(cnecRamBranchData.isBaseCase()).isTrue();
         Assertions.assertThat(cnecRamBranchData.getPtdfValues())
                 .isEqualTo(cnecRamBranchData.ptdfValues())

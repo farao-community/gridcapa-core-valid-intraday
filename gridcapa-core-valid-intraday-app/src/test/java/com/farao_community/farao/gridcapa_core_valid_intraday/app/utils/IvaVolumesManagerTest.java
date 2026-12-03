@@ -12,6 +12,7 @@ import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsCo
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.collections4.map.MultiKeyMap;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -30,9 +31,8 @@ class IvaVolumesManagerTest {
     @Test
     void computeTotalIvasTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
-        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
-        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(0.5);
+        mockLowestInvalidStep(dichotomoyResult);
+        mockHighestValid(dichotomoyResult, 0.5);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
@@ -40,34 +40,35 @@ class IvaVolumesManagerTest {
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         for (final Vertex v : testVertices) {
-            assertThat(totalIvas.get("id1")).isBetween(BigDecimal.valueOf(1600), BigDecimal.valueOf(1650));
-            assertThat(totalIvas.get("id2")).isBetween(BigDecimal.valueOf(2900), BigDecimal.valueOf(3000));
-            assertThat(totalIvas.get("id3")).isBetween(BigDecimal.valueOf(4500), BigDecimal.valueOf(4510));
+            assertValuesBetween(totalIvas.get("id1"), 1600, 1650);
+            assertValuesBetween(totalIvas.get("id2"), 2900, 3000);
+            assertValuesBetween(totalIvas.get("id3"), 4500, 4510);
         }
+    }
+
+    private static void assertValuesBetween(final BigDecimal totalIvas,
+                                            final int min,
+                                            final int max) {
+        Assertions.assertThat(totalIvas).isBetween(BigDecimal.valueOf(min), BigDecimal.valueOf(max));
     }
 
     @Test
     void computeTotalIvasAtZeroTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(1.0);
+        mockHighestValid(dichotomoyResult, 1.0);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        for (final Vertex v : testVertices) {
-            assertThat(totalIvas.get("id1")).isZero();
-            assertThat(totalIvas.get("id2")).isZero();
-            assertThat(totalIvas.get("id3")).isZero();
-        }
+        totalIvas.values().forEach(v -> assertThat(v).isZero());
     }
 
     @Test
     void computeProjectedIvasTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
-        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
+        mockLowestInvalidStep(dichotomoyResult);
 
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
@@ -76,10 +77,14 @@ class IvaVolumesManagerTest {
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = ivaVolumesManager.computeProjectedIvas();
         for (final Vertex v : testVertices) {
-            assertThat(projectedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
-            assertThat(projectedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
-            assertThat(projectedIvas.get("id3", String.valueOf(v.vertexId()))).isNotZero();
+            assertThat(projectedIvas.get("id1", getVertexIdAsString(v))).isZero();
+            assertThat(projectedIvas.get("id2", getVertexIdAsString(v))).isZero();
+            assertThat(projectedIvas.get("id3", getVertexIdAsString(v))).isNotZero();
         }
+    }
+
+    private static String getVertexIdAsString(final Vertex v) {
+        return String.valueOf(v.vertexId());
     }
 
     @Test
@@ -92,19 +97,15 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = ivaVolumesManager.computeProjectedIvas();
-        for (final Vertex v : testVertices) {
-            assertThat(projectedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
-            assertThat(projectedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
-            assertThat(projectedIvas.get("id3", String.valueOf(v.vertexId()))).isZero();
-        }
+
+        projectedIvas.values().forEach(v -> assertThat(v).isZero());
     }
 
     @Test
     void computeSharedIvasTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(0.5);
-        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
-        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
+        mockHighestValid(dichotomoyResult, 0.5);
+        mockLowestInvalidStep(dichotomoyResult);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
@@ -112,43 +113,45 @@ class IvaVolumesManagerTest {
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
         for (final Vertex v : testVertices) {
-            assertThat(sharedIvas.get("id1", String.valueOf(v.vertexId()))).isBetween(BigDecimal.valueOf(1500), BigDecimal.valueOf(1700));
-            assertThat(sharedIvas.get("id2", String.valueOf(v.vertexId()))).isBetween(BigDecimal.valueOf(2700), BigDecimal.valueOf(3000));
-            assertThat(sharedIvas.get("id3", String.valueOf(v.vertexId()))).isBetween(BigDecimal.valueOf(100), BigDecimal.valueOf(300));
+            assertValuesBetween(sharedIvas.get("id1", getVertexIdAsString(v)), 1500, 1700);
+            assertValuesBetween(sharedIvas.get("id2", getVertexIdAsString(v)), 2700, 3000);
+            assertValuesBetween(sharedIvas.get("id3", getVertexIdAsString(v)), 100, 300);
         }
+    }
+
+    private static void mockLowestInvalidStep(final DichotomyResult<RaoSuccessResponse> dichotomoyResult) {
+        final DichotomyStepResult<RaoSuccessResponse> dichotomyStepResult = mock(DichotomyStepResult.class);
+        when(dichotomoyResult.getLowestInvalidStep()).thenReturn(dichotomyStepResult);
     }
 
     @Test
     void computeSharedIvasNoIvaTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(1.0);
+        mockHighestValid(dichotomoyResult, 1.0);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
-        for (final Vertex v : testVertices) {
-            assertThat(sharedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
-            assertThat(sharedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
-            assertThat(sharedIvas.get("id3", String.valueOf(v.vertexId()))).isZero();
-        }
+        sharedIvas.values().forEach(v -> assertThat(v).isZero());
     }
 
     @Test
     void computeSharedIvasNoValidStepTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
-        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(Double.NaN);
+        mockHighestValid(dichotomoyResult, Double.NaN);
         final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
-        for (final Vertex v : testVertices) {
-            assertThat(sharedIvas.get("id1", String.valueOf(v.vertexId()))).isZero();
-            assertThat(sharedIvas.get("id2", String.valueOf(v.vertexId()))).isZero();
-            assertThat(sharedIvas.get("id3", String.valueOf(v.vertexId()))).isZero();
-        }
+        sharedIvas.values().forEach(v -> assertThat(v).isZero());
+    }
+
+    private static void mockHighestValid(final DichotomyResult<RaoSuccessResponse> dichotomoyResult,
+                                         final double naN) {
+        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(naN);
     }
 }

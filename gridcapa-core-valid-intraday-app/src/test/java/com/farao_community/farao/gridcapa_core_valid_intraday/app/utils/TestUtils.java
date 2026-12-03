@@ -27,6 +27,10 @@ import java.util.stream.Collectors;
 
 public final class TestUtils {
 
+    private static final String FR = Country.FR.name();
+    private static final String BE = Country.BE.name();
+    private static final String DE_AL = "DE_AL";
+
     private TestUtils() {
 
     }
@@ -109,23 +113,23 @@ public final class TestUtils {
     }
 
     public static Vertex getSingleVertex() {
-        return new Vertex(1, Map.of("FR", 1200, "BE", 2600, "DE", 3500));
+        return new Vertex(1, Map.of(FR, 1200, BE, 2600, "DE", 3500));
     }
 
     public static List<Vertex> getTestVertices() {
-        return List.of(new Vertex(1, Map.of("FR", -301, "BE", 600, "DE_AL", -300)),
-                       new Vertex(2, Map.of("FR", 300, "BE", -600, "DE_AL", -300)),
-                       new Vertex(3, Map.of("FR", 300, "BE", 600, "DE_AL", -300)),
-                       new Vertex(4, Map.of("FR", -350, "BE", 600, "DE_AL", -300)),
-                       new Vertex(5, Map.of("FR", -299, "BE", 600, "DE_AL", -300)));
+        return List.of(new Vertex(1, Map.of(FR, -301, BE, 600, DE_AL, -300)),
+                       new Vertex(2, Map.of(FR, 300, BE, -600, DE_AL, -300)),
+                       new Vertex(3, Map.of(FR, 300, BE, 600, DE_AL, -300)),
+                       new Vertex(4, Map.of(FR, -350, BE, 600, DE_AL, -300)),
+                       new Vertex(5, Map.of(FR, -299, BE, 600, DE_AL, -300)));
     }
 
     public static List<Vertex> getTestVertices2() {
-        return List.of(new Vertex(1, Map.of("FR", -500, "BE", 400, "DE_AL", 300)),
-                       new Vertex(2, Map.of("FR", 1300, "BE", -1600, "DE_AL", 1300)),
-                       new Vertex(3, Map.of("FR", 200, "BE", 100, "DE_AL", 50)),
-                       new Vertex(4, Map.of("FR", -350, "BE", 600, "DE_AL", 300)),
-                       new Vertex(5, Map.of("FR", -299, "BE", 600, "DE_AL", 300)));
+        return List.of(new Vertex(1, Map.of(FR, -500, BE, 400, DE_AL, 300)),
+                       new Vertex(2, Map.of(FR, 1300, BE, -1600, DE_AL, 1300)),
+                       new Vertex(3, Map.of(FR, 200, BE, 100, DE_AL, 50)),
+                       new Vertex(4, Map.of(FR, -350, BE, 600, DE_AL, 300)),
+                       new Vertex(5, Map.of(FR, -299, BE, 600, DE_AL, 300)));
     }
 
     public static List<Vertex> getTestVertices3() {
@@ -157,16 +161,16 @@ public final class TestUtils {
     }
 
     public static List<CnecRamBranchData> getTestCnecRamSelectedVertices() {
-        final CnecRamBranchData cnec1 = new CnecRamBranchData("id1", 1450, 157, 1400, true, true, true, Map.of("FR", BigDecimal.valueOf(.3345), "BE", BigDecimal.valueOf(0.156), "DE_AL", BigDecimal.valueOf(.78)));
-        final CnecRamBranchData cnec2 = new CnecRamBranchData("id2", 3450, 257, 1400, true, true, true, Map.of("FR", BigDecimal.valueOf(.345), "BE", BigDecimal.valueOf(0.256), "DE_AL", BigDecimal.valueOf(.78)));
+        final CnecRamBranchData cnec1 = new CnecRamBranchData("id1", 1450, 157, 1400, true, true, true, Map.of(FR, BigDecimal.valueOf(.3345), BE, BigDecimal.valueOf(0.156), DE_AL, BigDecimal.valueOf(.78)));
+        final CnecRamBranchData cnec2 = new CnecRamBranchData("id2", 3450, 257, 1400, true, true, true, Map.of(FR, BigDecimal.valueOf(.345), BE, BigDecimal.valueOf(0.256), DE_AL, BigDecimal.valueOf(.78)));
 
         return List.of(cnec1, cnec2);
     }
 
     public static List<CnecRamBranchData> getTestCnecRamIvas() {
-        final CnecRamBranchData cnec1 = new CnecRamBranchData("id1", 1450, 157, 1500, true, true, true, Map.of("FR", BigDecimal.valueOf(.3345), "BE", BigDecimal.valueOf(0.156), "DE_AL", BigDecimal.valueOf(.78)));
-        final CnecRamBranchData cnec2 = new CnecRamBranchData("id2", 3450, 257, 2800, true, true, true, Map.of("FR", BigDecimal.valueOf(.345), "BE", BigDecimal.valueOf(0.256), "DE_AL", BigDecimal.valueOf(.78)));
-        final CnecRamBranchData cnec3 = new CnecRamBranchData("id3", 3450, 257, 4000, false, true, true, Map.of("FR", BigDecimal.valueOf(.5), "BE", BigDecimal.valueOf(0.75), "DE_AL", BigDecimal.valueOf(.12)));
+        final CnecRamBranchData cnec1 = new CnecRamBranchData("id1", 1450, 157, 1500, true, true, true, Map.of(FR, BigDecimal.valueOf(.3345), BE, BigDecimal.valueOf(0.156), DE_AL, BigDecimal.valueOf(.78)));
+        final CnecRamBranchData cnec2 = new CnecRamBranchData("id2", 3450, 257, 2800, true, true, true, Map.of(FR, BigDecimal.valueOf(.345), BE, BigDecimal.valueOf(0.256), DE_AL, BigDecimal.valueOf(.78)));
+        final CnecRamBranchData cnec3 = new CnecRamBranchData("id3", 3450, 257, 4000, false, true, true, Map.of(FR, BigDecimal.valueOf(.5), BE, BigDecimal.valueOf(0.75), DE_AL, BigDecimal.valueOf(.12)));
 
         return List.of(cnec1, cnec2, cnec3);
     }
@@ -198,9 +202,9 @@ public final class TestUtils {
         @Override
         public List<CoreHub> getCoreHubs() {
             return List.of(
-                    new CoreHub("Test1", "ram1", "fb1", "FR-CORE", "FR", false, false, 1, Country.FR),
-                    new CoreHub("Test2", "ram2", "fb2", "DE-CORE", "BE", false, false, 1, Country.BE),
-                    new CoreHub("Test3", "ram3", "fb3", "BE-CORE", "DE_AL", true, false, 1, Country.DE)
+                    new CoreHub("Test1", "ram1", "fb1", "FR-CORE", FR, false, false, 1, Country.FR),
+                    new CoreHub("Test2", "ram2", "fb2", "DE-CORE", BE, false, false, 1, Country.BE),
+                    new CoreHub("Test3", "ram3", "fb3", "BE-CORE", DE_AL, true, false, 1, Country.DE)
             );
         }
     }
