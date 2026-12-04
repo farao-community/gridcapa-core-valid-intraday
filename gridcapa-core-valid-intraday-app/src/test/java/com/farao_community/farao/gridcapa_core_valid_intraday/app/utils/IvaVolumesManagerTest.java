@@ -46,12 +46,6 @@ class IvaVolumesManagerTest {
         }
     }
 
-    private static void assertValuesBetween(final BigDecimal totalIvas,
-                                            final int min,
-                                            final int max) {
-        Assertions.assertThat(totalIvas).isBetween(BigDecimal.valueOf(min), BigDecimal.valueOf(max));
-    }
-
     @Test
     void computeTotalIvasAtZeroTest() {
         final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
@@ -63,6 +57,24 @@ class IvaVolumesManagerTest {
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         totalIvas.values().forEach(v -> assertThat(v).isZero());
+    }
+
+    @Test
+    void computeTotalIvasNoValidTest() {
+        final DichotomyResult<RaoSuccessResponse> dichotomoyResult = mock(DichotomyResult.class);
+        when(dichotomoyResult.getHighestValidStepValue()).thenReturn(Double.NaN);
+        mockLowestInvalidStep(dichotomoyResult);
+        final CoreHubsConfiguration coreHubsConfig = new TestUtils.TestCoreHubReducedRealConf();
+        final List<Vertex> testVertices = getTestVertices();
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
+
+        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
+        for (final Vertex v : testVertices) {
+            assertValuesBetween(totalIvas.get("id1"), 1750, 1800);
+            assertValuesBetween(totalIvas.get("id2"), 3050, 3100);
+            assertValuesBetween(totalIvas.get("id3"), 4300, 4350);
+        }
     }
 
     @Test
@@ -148,6 +160,12 @@ class IvaVolumesManagerTest {
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
         sharedIvas.values().forEach(v -> assertThat(v).isZero());
+    }
+
+    private static void assertValuesBetween(final BigDecimal totalIvas,
+                                            final int min,
+                                            final int max) {
+        Assertions.assertThat(totalIvas).isBetween(BigDecimal.valueOf(min), BigDecimal.valueOf(max));
     }
 
     private static void mockHighestValid(final DichotomyResult<RaoSuccessResponse> dichotomoyResult,
