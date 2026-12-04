@@ -24,7 +24,7 @@ import com.farao_community.farao.minio_adapter.starter.MinioAdapter;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import com.farao_community.farao.rao_runner.starter.RaoRunnerClient;
 import com.powsybl.iidm.network.Network;
-import com.powsybl.loadflow.LoadFlowParameters;
+import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -43,19 +43,22 @@ public class DichotomyRunner {
     private final FileImporter fileImporter;
     private final FileExporter fileExporter;
     private final RaoRunnerClient raoRunnerClient;
+    private final Logger businessLogger;
 
     public DichotomyRunner(final DichotomyConfiguration dichotomyConfiguration,
                            final CoreHubsConfiguration coreHubsConfiguration,
                            final MinioAdapter minioAdapter,
                            final FileImporter fileImporter,
                            final FileExporter fileExporter,
-                           final RaoRunnerClient raoRunnerClient) {
+                           final RaoRunnerClient raoRunnerClient,
+                           final Logger businessLogger) {
         this.dichotomyConfiguration = dichotomyConfiguration;
         this.coreHubsConfiguration = coreHubsConfiguration;
         this.minioAdapter = minioAdapter;
         this.fileImporter = fileImporter;
         this.fileExporter = fileExporter;
         this.raoRunnerClient = raoRunnerClient;
+        this.businessLogger = businessLogger;
     }
 
     public DichotomyResult<RaoSuccessResponse> runDichotomy(final Vertex vertex,
@@ -77,13 +80,14 @@ public class DichotomyRunner {
                 .withNetworkShifter(new CoreValidNetworkShifter(coreHubsConfiguration,
                                                                 vertex,
                                                                 shiftStudyPointData,
-                                                                LoadFlowParameters.load()))
+                                                                businessLogger))
                 .withNetworkValidator(new RaoValidator(coreValidIntradayRequest,
                                                        fileImporter,
                                                        fileExporter,
                                                        raoRunnerClient,
                                                        shiftStudyPointData.jsonCracUrl(),
-                                                       shiftStudyPointData.raoParametersUrl()))
+                                                       shiftStudyPointData.raoParametersUrl(),
+                                                       businessLogger))
                 .build();
     }
 

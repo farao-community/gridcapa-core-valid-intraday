@@ -18,6 +18,7 @@ import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -33,6 +34,7 @@ class RaoValidatorTest {
     private final FileImporter fileImporter = mock(FileImporter.class);
     private final FileExporter fileExporter = mock(FileExporter.class);
     private final RaoRunnerClient raoRunnerClient = mock(RaoRunnerClient.class);
+    private final Logger businessLogger = mock(Logger.class);
 
     @Test
     void validateNetworkTestOk() throws ValidationException {
@@ -54,7 +56,8 @@ class RaoValidatorTest {
                                                      fileExporter,
                                                      raoRunnerClient,
                                                      "testJsonUrl",
-                                                     "testRaoUrl");
+                                                     "testRaoUrl",
+                                                     businessLogger);
 
         final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponseDichotomyStepResult = raoValidator.validateNetwork(network, null);
         Assertions.assertThat(raoSuccessResponseDichotomyStepResult).isNotNull();
@@ -77,7 +80,8 @@ class RaoValidatorTest {
                                                      fileExporter,
                                                      raoRunnerClient,
                                                      "testJsonUrl",
-                                                     "testRaoUrl");
+                                                     "testRaoUrl",
+                                                     businessLogger);
 
         Assertions.assertThatThrownBy(() -> raoValidator.validateNetwork(network, null)).doesNotThrowAnyExceptionExcept(ValidationException.class);
     }
