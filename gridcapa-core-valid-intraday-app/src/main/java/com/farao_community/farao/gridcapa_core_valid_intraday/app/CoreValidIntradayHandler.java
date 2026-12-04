@@ -83,8 +83,8 @@ public class CoreValidIntradayHandler {
         final OffsetDateTime targetProcessDateTime = coreValidIntradayRequest.getTimestamp();
         final String formattedTimestamp = TIMESTAMP_FORMATTER.format(targetProcessDateTime);
         final CoreValidIntradayTaskParameters coreValidIntradayTaskParameters = new CoreValidIntradayTaskParameters(coreValidIntradayRequest.getTaskParameterList());
-        final String jsonString = coreValidIntradayTaskParameters.toJsonString();
-        businessLogger.info("Starting computation of request id: {}, for timestamp: {}, task parameters are: {}", coreValidIntradayRequest.getId(), formattedTimestamp, jsonString);
+        businessLogger.info("Starting computation of request id: {}, for timestamp: {}, task parameters are: {}",
+                            coreValidIntradayRequest.getId(), formattedTimestamp, coreValidIntradayTaskParameters.toJsonString());
         // imports
         final FlowBasedDomainDocument flowBasedDomainCnecRam = fileImporter.importCnecRamFile(coreValidIntradayRequest.getCnecRam());
         final List<Vertex> importedVertices = fileImporter.importVertices(coreValidIntradayRequest.getVertices());
@@ -101,10 +101,10 @@ public class CoreValidIntradayHandler {
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
         final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubsConfiguration.getCoreHubs());
         final List<Vertex> prefilteredVertices = prefilterVertices.prefilterVertices(targetProcessDateTime, globalNetPositions, network, importedVertices, coreValidIntradayTaskParameters);
-        businessLogger.info("Prefiltered Vertices count: {}", prefilteredVertices.size());
+        businessLogger.info("Prefiltered vertices count: {}", prefilteredVertices.size());
         final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPositions, cnecRamBranchData, coreValidIntradayTaskParameters);
         final String logVerticesPonderated = logVertices(ponderatedSelection);
-        businessLogger.info("Selected Vertices are : {}", logVerticesPonderated);
+        businessLogger.info("Selected vertices are : {}", logVerticesPonderated);
         // shift and dichotomy
         final ShiftStudyPointData shiftStudyPointData = fillStudyPointData(coreValidIntradayRequest.getTimestamp(),
                                                                            globalNetPositions,
