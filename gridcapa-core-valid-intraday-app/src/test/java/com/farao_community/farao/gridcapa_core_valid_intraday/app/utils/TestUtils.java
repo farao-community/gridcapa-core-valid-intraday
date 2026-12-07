@@ -20,12 +20,15 @@ import com.powsybl.iidm.network.Country;
 
 import java.math.BigDecimal;
 import java.net.URL;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class TestUtils {
+    public static final OffsetDateTime TEST_TIMESTAMP = OffsetDateTime.of(2019, 1, 8, 2, 0, 0, 0, ZoneOffset.UTC);
 
     private static final String FR = Country.FR.name();
     private static final String BE = Country.BE.name();

@@ -10,12 +10,14 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnec;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.collections4.map.MultiKeyMap;
-import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -36,6 +38,13 @@ public class IvaVolumesManager {
         this.raoResultByVertex = raoResultByVertex;
         this.criticalBranches = criticalBranches.stream().filter(CnecRamBranchData::isFrench).toList();
         this.coreHubs = coreHubsConfiguration.getCoreHubs();
+    }
+
+    public static IvasByCnecForTimestamp getOrderedIvasByCnec(Map<String, BigDecimal> ivasByCnec, OffsetDateTime timestamp) {
+        final List<IvaByCnec> ivaByCnecList = ivasByCnec.entrySet().stream().map(ivaByCnec -> new IvaByCnec(ivaByCnec.getKey(), ivaByCnec.getValue()))
+                .sorted((o1, o2) -> o2.iva().compareTo(o1.iva()))
+                .toList();
+        return new IvasByCnecForTimestamp(timestamp, ivaByCnecList);
     }
 
     /**
@@ -78,7 +87,7 @@ public class IvaVolumesManager {
         return projectedIvasByCnec;
     }
 
-    private @NotNull BigDecimal getProjectedIva(final CnecRamBranchData cnec,
+    private BigDecimal getProjectedIva(final CnecRamBranchData cnec,
                                                 final DichotomyResult<RaoSuccessResponse> result,
                                                 final Vertex vertex) {
         if (result.getLowestInvalidStep() == null || cnec.isPresolved()) {
