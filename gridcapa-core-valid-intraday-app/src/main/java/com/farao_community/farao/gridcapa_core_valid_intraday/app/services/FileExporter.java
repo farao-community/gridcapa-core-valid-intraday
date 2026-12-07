@@ -7,7 +7,11 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.services;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInternalException;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.minio_adapter.starter.MinioAdapter;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.powsybl.commons.datasource.MemDataSource;
 import com.powsybl.commons.report.ReportNode;
 import com.powsybl.iidm.network.Network;
@@ -45,6 +49,16 @@ public class FileExporter {
 
     public FileExporter(final MinioAdapter minioAdapter) {
         this.minioAdapter = minioAdapter;
+    }
+
+    public void saveIvaForTimestamp(final IvasByCnecForTimestamp totalIvas) {
+        try (final InputStream ivaJson = new ByteArrayInputStream(ivaToJson(totalIvas))) {
+            final OffsetDateTime timestamp = totalIvas.getTimestamp();
+            final String ivaResult = "IVA-RESULT";
+            minioAdapter.uploadOutputForTimestamp(makeDestinationMinioPath(timestamp, ivaResult), ivaJson, TARGET_PROCESS, ivaResult, timestamp);
+        } catch (IOException e) {
+            throw new CoreValidIntradayInternalException("Could not export IVA file", e);
+        }
     }
 
     public void saveNetworkForTimestamp(final Network network, final OffsetDateTime targetDateTime) {
@@ -108,5 +122,15 @@ public class FileExporter {
                + String.format("%02d", targetDateTime.getDayOfMonth()) + MINIO_PATH_SEPARATOR
                + String.format("%02d", targetDateTime.getHour()) + "_00" + MINIO_PATH_SEPARATOR
                + fileType + MINIO_PATH_SEPARATOR;
+    }
+
+    private byte[] ivaToJson(final IvasByCnecForTimestamp ivas) {
+        final ObjectMapper objectMapper = new ObjectMapper();
+        final ObjectWriter ow = objectMapper.writer().withDefaultPrettyPrinter();
+        try {
+            return ow.writeValueAsString(ivas).getBytes();
+        } catch (final JsonProcessingException e) {
+            throw new CoreValidIntradayInternalException("Error creating JSON from IVA CNEC data", e);
+        }
     }
 }

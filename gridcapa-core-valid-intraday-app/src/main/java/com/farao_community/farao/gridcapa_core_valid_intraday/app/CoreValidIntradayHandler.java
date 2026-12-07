@@ -45,6 +45,7 @@ import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager.getOrderedIvasByCnec;
 
 /**
  * @author Marc Schwitzguebel {@literal <marc.schwitzguebel_externe at rte-france.com>}
@@ -122,7 +123,8 @@ public class CoreValidIntradayHandler {
         // compute IVAs
         final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, cnecRamBranchData, coreHubsConfiguration);
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        //TODO output IVAs
+        // output IVAs
+        fileExporter.saveIvaForTimestamp(getOrderedIvasByCnec(totalIvas, targetProcessDateTime));
         return coreValidIntradayRequest.getId();
     }
 
