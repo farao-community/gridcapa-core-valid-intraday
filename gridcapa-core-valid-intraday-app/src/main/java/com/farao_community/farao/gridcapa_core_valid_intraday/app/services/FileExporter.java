@@ -55,7 +55,7 @@ public class FileExporter {
         try (final InputStream ivaJson = new ByteArrayInputStream(ivaToJson(totalIvas))) {
             final OffsetDateTime timestamp = totalIvas.getTimestamp();
             final String ivaResult = "IVA-RESULT";
-            minioAdapter.uploadOutputForTimestamp(makeDestinationMinioPath(timestamp, ivaResult), ivaJson, TARGET_PROCESS, ivaResult, timestamp);
+            minioAdapter.uploadOutputForTimestamp(makeDestinationMinioPath(timestamp, ivaResult) + "iva.json", ivaJson, TARGET_PROCESS, ivaResult, timestamp);
         } catch (IOException e) {
             throw new CoreValidIntradayInternalException("Could not export IVA file", e);
         }
