@@ -20,6 +20,7 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.Prefi
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.VerticesSelector;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dichotomy.DichotomyParallelization;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CnecRamMapper;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.FlowBasedDomainDocument;
 import com.powsybl.commons.report.ReportNode;
@@ -35,6 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -81,9 +83,9 @@ public class CoreValidIntradayHandler {
         final OffsetDateTime targetProcessDateTime = coreValidIntradayRequest.getTimestamp();
         final String formattedTimestamp = TIMESTAMP_FORMATTER.format(targetProcessDateTime);
         final CoreValidIntradayTaskParameters coreValidIntradayTaskParameters = new CoreValidIntradayTaskParameters(coreValidIntradayRequest.getTaskParameterList());
-        final String jsonString = coreValidIntradayTaskParameters.toJsonString();
-        businessLogger.info("Starting computation of request id: {}, for timestamp: {}, task parameters are: {}", coreValidIntradayRequest.getId(), formattedTimestamp, jsonString);
-        //imports
+        businessLogger.info("Starting computation of request id: {}, for timestamp: {}, task parameters are: {}",
+                            coreValidIntradayRequest.getId(), formattedTimestamp, coreValidIntradayTaskParameters.toJsonString());
+        // imports
         final FlowBasedDomainDocument flowBasedDomainCnecRam = fileImporter.importCnecRamFile(coreValidIntradayRequest.getCnecRam());
         final List<Vertex> importedVertices = fileImporter.importVertices(coreValidIntradayRequest.getVertices());
         final Network network = fileImporter.importNetwork(coreValidIntradayRequest.getCgm());
@@ -95,15 +97,15 @@ public class CoreValidIntradayHandler {
                     .put(new EICode(FRENCH_TSO_EIC),
                          fileImporter.importAggregatedScheduleFile(coreValidIntradayRequest.getOcappiMarketPoint(), targetProcessDateTime).doubleValue());
         }
-        //select vertices
+        // select vertices
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
         final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubsConfiguration.getCoreHubs());
         final List<Vertex> prefilteredVertices = prefilterVertices.prefilterVertices(targetProcessDateTime, globalNetPositions, network, importedVertices, coreValidIntradayTaskParameters);
-        businessLogger.info("Prefiltered Vertices count: {}", prefilteredVertices.size());
+        businessLogger.info("Prefiltered vertices count: {}", prefilteredVertices.size());
         final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPositions, cnecRamBranchData, coreValidIntradayTaskParameters);
         final String logVerticesPonderated = logVertices(ponderatedSelection);
-        businessLogger.info("Selected Vertices are : {}", logVerticesPonderated);
-        //TODO calculate IVA stuff
+        businessLogger.info("Selected vertices are : {}", logVerticesPonderated);
+        // shift and dichotomy
         final ShiftStudyPointData shiftStudyPointData = fillStudyPointData(coreValidIntradayRequest.getTimestamp(),
                                                                            globalNetPositions,
                                                                            glskDocument,
@@ -117,6 +119,9 @@ public class CoreValidIntradayHandler {
                 coreValidIntradayRequest,
                 shiftStudyPointData
         );
+        // compute IVAs
+        final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, cnecRamBranchData, coreHubsConfiguration);
+        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         //TODO output IVAs
         return coreValidIntradayRequest.getId();
     }

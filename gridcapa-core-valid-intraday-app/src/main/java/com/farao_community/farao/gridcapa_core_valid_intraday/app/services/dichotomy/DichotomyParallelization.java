@@ -37,8 +37,8 @@ public class DichotomyParallelization {
     }
 
     public Map<Vertex, DichotomyResult<RaoSuccessResponse>> launchDichotomy(final List<Vertex> vertices,
-                                                                                   final CoreValidIntradayRequest coreValidIntradayRequest,
-                                                                                   final ShiftStudyPointData shiftStudyPointData) {
+                                                                            final CoreValidIntradayRequest coreValidIntradayRequest,
+                                                                            final ShiftStudyPointData shiftStudyPointData) {
 
         businessLogger.info("[START] - Starting all dichotomies");
         final List<Pair<Vertex, Future<DichotomyResult<RaoSuccessResponse>>>> futures = new ArrayList<>();

@@ -45,7 +45,7 @@ class CnecRamMapperTest {
                 .isEqualTo(100);
         Assertions.assertThat(cnecRamBranchDataFirst.ram()).isEqualTo(1000);
         Assertions.assertThat(cnecRamBranchDataFirst.isFrench()).isFalse();
-        Assertions.assertThat(cnecRamBranchDataFirst.isLimiting()).isFalse();
+        Assertions.assertThat(cnecRamBranchDataFirst.isPresolved()).isFalse();
     }
 
     @Test
