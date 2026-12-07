@@ -10,16 +10,21 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnec;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.collections4.map.MultiKeyMap;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager.getOrderedIvasByCnec;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.TEST_TIMESTAMP;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestCnecRamIvas;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestVertices;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,11 +44,10 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        for (final Vertex v : testVertices) {
-            assertValuesBetween(totalIvas.get("id1"), 1600, 1650);
-            assertValuesBetween(totalIvas.get("id2"), 2900, 3000);
-            assertValuesBetween(totalIvas.get("id3"), 4500, 4510);
-        }
+        assertValuesBetween(totalIvas.get("id1"), 1600, 1650);
+        assertValuesBetween(totalIvas.get("id2"), 2900, 3000);
+        assertValuesBetween(totalIvas.get("id3"), 4500, 4510);
+
     }
 
     @Test
@@ -70,11 +74,9 @@ class IvaVolumesManagerTest {
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, getTestCnecRamIvas(), coreHubsConfig);
 
         final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        for (final Vertex v : testVertices) {
-            assertValuesBetween(totalIvas.get("id1"), 1750, 1800);
-            assertValuesBetween(totalIvas.get("id2"), 3050, 3100);
-            assertValuesBetween(totalIvas.get("id3"), 4300, 4350);
-        }
+        assertValuesBetween(totalIvas.get("id1"), 1750, 1800);
+        assertValuesBetween(totalIvas.get("id2"), 3050, 3100);
+        assertValuesBetween(totalIvas.get("id3"), 4300, 4350);
     }
 
     @Test
@@ -171,5 +173,19 @@ class IvaVolumesManagerTest {
     private static void mockHighestValid(final DichotomyResult<RaoSuccessResponse> dichotomoyResult,
                                          final double naN) {
         when(dichotomoyResult.getHighestValidStepValue()).thenReturn(naN);
+    }
+
+    @Test
+    void getOrderedIvasByCnecTest() {
+        final Map<String, BigDecimal> testMap = new HashMap<>();
+        final IvaByCnec iva1 = new IvaByCnec("id1", BigDecimal.ONE);
+        final IvaByCnec iva2 = new IvaByCnec("id2", BigDecimal.ZERO);
+        final IvaByCnec iva3 = new IvaByCnec("id3", BigDecimal.TEN);
+
+        testMap.put(iva1.cnecId(), iva1.iva());
+        testMap.put(iva2.cnecId(), iva2.iva());
+        testMap.put(iva3.cnecId(), iva3.iva());
+        final IvasByCnecForTimestamp orderedIvasByCnec = getOrderedIvasByCnec(testMap, TEST_TIMESTAMP);
+        Assertions.assertThat(orderedIvasByCnec.getIvasByCnec()).containsExactly(iva3, iva1, iva2);
     }
 }
