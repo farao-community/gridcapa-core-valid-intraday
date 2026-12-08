@@ -29,7 +29,7 @@ public class OpFabEventService {
 
     public OpFabEventService(final RestClient restClient,
                              final OpFabProperties opFabProperties,
-                             final Logger businessLogger){
+                             final Logger businessLogger) {
         this.restClient = restClient;
         this.opFabProperties = opFabProperties;
         this.businessLogger = businessLogger;
