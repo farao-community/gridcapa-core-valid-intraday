@@ -89,11 +89,11 @@ class FileExporterTest {
     void makeDestinationMinioPathTest() {
         //winter time
         final String pathTest1 = fileExporter.makeDestinationMinioPath(TEST_TIMESTAMP, "TEST");
-        assertThat(pathTest1).isEqualTo("IDCC/2019/01/08/03_00/TEST/");
+        assertThat(pathTest1).isEqualTo("2019/01/08/03_00/TEST/");
         //Daylight saving time
         final OffsetDateTime timestamp2 = OffsetDateTime.of(2022, 7, 14, 20, 0, 0, 0, ZoneOffset.UTC);
         final String pathTest2 = fileExporter.makeDestinationMinioPath(timestamp2, "DSL_TEST");
-        assertThat(pathTest2).isEqualTo("IDCC/2022/07/14/22_00/DSL_TEST/");
+        assertThat(pathTest2).isEqualTo("2022/07/14/22_00/DSL_TEST/");
     }
 
     @Test
