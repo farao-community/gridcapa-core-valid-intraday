@@ -22,20 +22,20 @@ public final class IvasByCnecForTimestamp {
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
     @JsonDeserialize(using = OffsetDateTimeDeserializer.class)
     private final OffsetDateTime timestamp;
-    private final List<IvaByCnec> ivasByCnec;
+    private final List<IvaByCnecAndVertex> ivasByCnecAndVertex;
 
     @JsonCreator
     public IvasByCnecForTimestamp(OffsetDateTime timestamp,
-                                  List<IvaByCnec> ivasByCnec) {
+                                  List<IvaByCnecAndVertex> ivasByCnec) {
         this.timestamp = timestamp;
-        this.ivasByCnec = ivasByCnec;
+        this.ivasByCnecAndVertex = ivasByCnec;
     }
 
     public OffsetDateTime getTimestamp() {
         return timestamp;
     }
 
-    public List<IvaByCnec> getIvasByCnec() {
-        return ivasByCnec;
+    public List<IvaByCnecAndVertex> getIvasByCnecAndVertice() {
+        return ivasByCnecAndVertex;
     }
 }

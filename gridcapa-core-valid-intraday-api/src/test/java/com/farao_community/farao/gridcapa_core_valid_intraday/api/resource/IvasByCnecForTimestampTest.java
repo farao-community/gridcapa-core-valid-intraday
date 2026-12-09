@@ -18,12 +18,12 @@ class IvasByCnecForTimestampTest {
 
     @Test
     void testCreation() {
-        final IvaByCnec iva1 = new IvaByCnec("id1", BigDecimal.ONE);
-        final IvaByCnec iva2 = new IvaByCnec("id2", BigDecimal.ZERO);
-        final IvaByCnec iva3 = new IvaByCnec("id3", BigDecimal.TEN);
+        final IvaByCnecAndVertex iva1 = new IvaByCnecAndVertex("id1", "vId1", BigDecimal.ONE);
+        final IvaByCnecAndVertex iva2 = new IvaByCnecAndVertex("id2", "vId2", BigDecimal.ZERO);
+        final IvaByCnecAndVertex iva3 = new IvaByCnecAndVertex("id3", "vId3", BigDecimal.TEN);
         final OffsetDateTime now = OffsetDateTime.now();
         final IvasByCnecForTimestamp ivas = new IvasByCnecForTimestamp(now, List.of(iva1, iva2, iva3));
         assertEquals(now, ivas.getTimestamp());
-        assertEquals(3, ivas.getIvasByCnec().size());
+        assertEquals(3, ivas.getIvasByCnecAndVertice().size());
     }
 }

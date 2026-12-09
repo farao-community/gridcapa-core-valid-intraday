@@ -10,7 +10,7 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
-import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnec;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnecAndVertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
@@ -19,7 +19,6 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,11 +46,12 @@ class IvaVolumesManagerTest {
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
 
-        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        assertValuesBetween(totalIvas.get("id1"), 1600, 1650);
-        assertValuesBetween(totalIvas.get("id2"), 2900, 3000);
-        assertValuesBetween(totalIvas.get("id3"), 4500, 4510);
-
+        final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
+        for (final Vertex v : testVertices) {
+            assertValuesBetween(totalIvas.get("id1", getVertexIdAsString(v)), 1600, 1650);
+            assertValuesBetween(totalIvas.get("id2", getVertexIdAsString(v)), 2900, 3000);
+            assertValuesBetween(totalIvas.get("id3", getVertexIdAsString(v)), 4500, 4510);
+        }
     }
 
     @Test
@@ -65,7 +65,7 @@ class IvaVolumesManagerTest {
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
 
-        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
+        final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         totalIvas.values().forEach(v -> assertThat(v).isZero());
     }
 
@@ -80,10 +80,12 @@ class IvaVolumesManagerTest {
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
         IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
 
-        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        assertValuesBetween(totalIvas.get("id1"), 1750, 1800);
-        assertValuesBetween(totalIvas.get("id2"), 3050, 3100);
-        assertValuesBetween(totalIvas.get("id3"), 4300, 4350);
+        final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
+        for (final Vertex v : testVertices) {
+            assertValuesBetween(totalIvas.get("id1", getVertexIdAsString(v)), 1750, 1800);
+            assertValuesBetween(totalIvas.get("id2", getVertexIdAsString(v)), 3050, 3100);
+            assertValuesBetween(totalIvas.get("id3", getVertexIdAsString(v)), 4300, 4350);
+        }
     }
 
     @Test
@@ -189,15 +191,15 @@ class IvaVolumesManagerTest {
 
     @Test
     void getOrderedIvasByCnecTest() {
-        final Map<String, BigDecimal> testMap = new HashMap<>();
-        final IvaByCnec iva1 = new IvaByCnec("id1", BigDecimal.ONE);
-        final IvaByCnec iva2 = new IvaByCnec("id2", BigDecimal.ZERO);
-        final IvaByCnec iva3 = new IvaByCnec("id3", BigDecimal.TEN);
+        final MultiKeyMap<String, BigDecimal> testMap = new MultiKeyMap<>();
+        final IvaByCnecAndVertex iva1 = new IvaByCnecAndVertex("id1", "v1", BigDecimal.ONE);
+        final IvaByCnecAndVertex iva2 = new IvaByCnecAndVertex("id2", "v2", BigDecimal.ZERO);
+        final IvaByCnecAndVertex iva3 = new IvaByCnecAndVertex("id3", "v3", BigDecimal.TEN);
 
-        testMap.put(iva1.cnecId(), iva1.iva());
-        testMap.put(iva2.cnecId(), iva2.iva());
-        testMap.put(iva3.cnecId(), iva3.iva());
+        testMap.put(iva1.cnecId(), iva1.vertexId(), iva1.iva());
+        testMap.put(iva2.cnecId(), iva2.vertexId(), iva2.iva());
+        testMap.put(iva3.cnecId(), iva3.vertexId(), iva3.iva());
         final IvasByCnecForTimestamp orderedIvasByCnec = getOrderedIvasByCnec(testMap, TEST_TIMESTAMP);
-        Assertions.assertThat(orderedIvasByCnec.getIvasByCnec()).containsExactly(iva3, iva1, iva2);
+        Assertions.assertThat(orderedIvasByCnec.getIvasByCnecAndVertice()).containsExactly(iva3, iva1, iva2);
     }
 }
