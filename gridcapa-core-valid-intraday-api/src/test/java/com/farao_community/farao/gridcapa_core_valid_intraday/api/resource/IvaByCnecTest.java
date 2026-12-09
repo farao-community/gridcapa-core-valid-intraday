@@ -17,9 +17,11 @@ class IvaByCnecTest {
     @Test
     void testConstructor() {
         final String cnecId = "testId";
+        final String vertexId = "testVertexId";
         final BigDecimal iva = BigDecimal.valueOf(33, 666);
-        final IvaByCnec test = new IvaByCnec(cnecId, iva);
+        final IvaByCnecAndVertex test = new IvaByCnecAndVertex(cnecId, vertexId, iva);
         assertEquals(iva, test.iva());
         assertEquals(cnecId, test.cnecId());
+        assertEquals(vertexId, test.vertexId());
     }
 }

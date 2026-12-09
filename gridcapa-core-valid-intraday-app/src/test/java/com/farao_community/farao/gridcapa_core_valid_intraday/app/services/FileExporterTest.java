@@ -7,7 +7,7 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.services;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayFileResource;
-import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnec;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnecAndVertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.minio_adapter.starter.MinioAdapter;
 import com.powsybl.commons.report.ReportNode;
@@ -98,9 +98,9 @@ class FileExporterTest {
 
     @Test
     void saveIvaForTimestampTest() {
-        final IvaByCnec iva1 = new IvaByCnec("id1", BigDecimal.ONE);
-        final IvaByCnec iva2 = new IvaByCnec("id2", BigDecimal.ZERO);
-        final IvaByCnec iva3 = new IvaByCnec("id3", BigDecimal.TEN);
+        final IvaByCnecAndVertex iva1 = new IvaByCnecAndVertex("id1", "v1", BigDecimal.ONE);
+        final IvaByCnecAndVertex iva2 = new IvaByCnecAndVertex("id2", "v2", BigDecimal.ZERO);
+        final IvaByCnecAndVertex iva3 = new IvaByCnecAndVertex("id3", "v3", BigDecimal.TEN);
         final IvasByCnecForTimestamp ivas = new IvasByCnecForTimestamp(TEST_TIMESTAMP, List.of(iva1, iva2, iva3));
 
         fileExporter.saveIvaForTimestamp(ivas);

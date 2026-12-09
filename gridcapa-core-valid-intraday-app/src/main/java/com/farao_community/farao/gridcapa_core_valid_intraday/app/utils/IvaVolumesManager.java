@@ -10,22 +10,21 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
-import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnec;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnecAndVertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
+import org.apache.commons.collections4.keyvalue.MultiKey;
 import org.apache.commons.collections4.map.MultiKeyMap;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.computeCnecVertexProduct;
 import static java.math.BigDecimal.ZERO;
-import static java.util.stream.Collectors.toMap;
 
 public class IvaVolumesManager {
 
@@ -41,25 +40,41 @@ public class IvaVolumesManager {
         this.coreHubs = coreHubsConfiguration.getCoreHubs();
     }
 
-    public static IvasByCnecForTimestamp getOrderedIvasByCnec(Map<String, BigDecimal> ivasByCnec,
+    /**
+     *
+     * @param ivasByCnecAndVertex MultiKeyMap
+     * @param timestamp           the process timestamp
+     * @return                    the output format for the json file
+     */
+    public static IvasByCnecForTimestamp getOrderedIvasByCnec(MultiKeyMap<String, BigDecimal> ivasByCnecAndVertex,
                                                               OffsetDateTime timestamp) {
-        final List<IvaByCnec> ivaByCnecList = ivasByCnec.entrySet().stream().map(ivaByCnec -> new IvaByCnec(ivaByCnec.getKey(), ivaByCnec.getValue()))
+        final List<IvaByCnecAndVertex> ivaByCnecAndVertexList = ivasByCnecAndVertex.entrySet().stream()
+                .map(IvaVolumesManager::getIvaByCnecAndVertex)
                 .sorted((o1, o2) -> o2.iva().compareTo(o1.iva()))
                 .toList();
-        return new IvasByCnecForTimestamp(timestamp, ivaByCnecList);
+        return new IvasByCnecForTimestamp(timestamp, ivaByCnecAndVertexList);
+    }
+
+    private static IvaByCnecAndVertex getIvaByCnecAndVertex(final Map.Entry<MultiKey<? extends String>, BigDecimal> ivaByCnec) {
+        return new IvaByCnecAndVertex(ivaByCnec.getKey().getKey(0), ivaByCnec.getKey().getKey(1), ivaByCnec.getValue());
     }
 
     /**
      * @return Map with CNEC branch ID as key, total IVA as value
      */
-    public Map<String, BigDecimal> computeTotalIvas() {
+    public MultiKeyMap<String, BigDecimal> computeTotalIvas() {
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = computeProjectedIvas();
         final MultiKeyMap<String, BigDecimal> sharedIvas = computeSharedIvas(projectedIvas);
-        return vertexToFrenchCnecs.stream().flatMap(vfc -> vfc.frenchCnecs().stream())
-                .map(CnecRamBranchData::branchId)
-                .distinct()
-                .collect(toMap(Function.identity(), branchId -> getMaxIvaForBranch(branchId, sharedIvas, projectedIvas)));
+        final MultiKeyMap<String, BigDecimal> totalIvas = new MultiKeyMap<>();
+        vertexToFrenchCnecs.forEach(vfc -> {
+            final String vertexId = vertexIdToString(vfc.vertex());
+            vfc.frenchCnecs().forEach(cnec -> {
+                final String branchId = cnec.branchId();
+                totalIvas.put(branchId, vertexId, getMaxIvaForBranch(branchId, sharedIvas, projectedIvas));
+            });
+        });
+        return totalIvas;
     }
 
     private BigDecimal getMaxIvaForBranch(final String branchId,

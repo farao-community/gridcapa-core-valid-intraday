@@ -8,5 +8,5 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.api.resource;
 
 import java.math.BigDecimal;
 
-public record IvaByCnec(String cnecId, BigDecimal iva) {
+public record IvaByCnecAndVertex(String cnecId, String vertexId, BigDecimal iva) {
 }
