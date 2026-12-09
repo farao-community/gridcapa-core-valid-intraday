@@ -61,7 +61,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
         final String scaledNetworkDirPath = generateScaledNetworkDirPath(network);
         final String scaledNetworkName = network.getNameOrId() + ".xiidm";
         final String networkPresignedUrl = fileExporter.saveNetworkInArtifact(network, scaledNetworkDirPath + scaledNetworkName, "", coreValidIntradayRequest.getTimestamp());
-        final RaoRequest raoRequest = buildRaoRequest(networkPresignedUrl, "CORE/VALID/" + scaledNetworkDirPath);
+        final RaoRequest raoRequest = buildRaoRequest(networkPresignedUrl, "CORE/VALID/IDCC/" + scaledNetworkDirPath);
         try {
             LOGGER.info("RAO request sent: {}", raoRequest);
             final AbstractRaoResponse abstractRaoResponse = raoRunnerClient.runRao(raoRequest);

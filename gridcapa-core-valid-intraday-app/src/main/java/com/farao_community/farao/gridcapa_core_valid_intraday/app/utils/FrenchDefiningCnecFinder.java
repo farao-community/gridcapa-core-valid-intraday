@@ -45,7 +45,9 @@ public final class FrenchDefiningCnecFinder {
         final List<CnecRamBranchData> marginFilteredCnecs = filterCnecsByMarginForVertex(vertex, cnecs, coreHubs, taskParameters.getRamMargin());
         final List<CnecRamBranchData> frenchNonLimitedCnecs = getFrenchNonLimitingCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> nonFrenchLimitingCnecs = getNonFrenchLimitingCnecs(marginFilteredCnecs);
-        final List<CnecRamBranchData> frenchCorrespondingCnecs = nonFrenchLimitingCnecs.stream().map(nonFrenchCnec -> getVertexCorrepondingFrenchCnec(nonFrenchCnec, frenchNonLimitedCnecs, coreHubs, taskParameters.getMergeAngle())).filter(Optional::isPresent).map(Optional::get).toList();
+        final List<CnecRamBranchData> frenchCorrespondingCnecs = nonFrenchLimitingCnecs.stream()
+                .map(nonFrenchCnec -> getVertexCorrepondingFrenchCnec(nonFrenchCnec, frenchNonLimitedCnecs, coreHubs, taskParameters.getMergeAngle()))
+                .filter(Optional::isPresent).map(Optional::get).toList();
         return new VertexToFrenchCnecs(vertex, frenchCorrespondingCnecs);
     }
 
@@ -54,8 +56,8 @@ public final class FrenchDefiningCnecFinder {
                                                                                final List<CoreHub> coreHubs,
                                                                                final int mergeAngle) {
         return frenchNonlimitedCnecs.stream().map(frCnec -> computeAngleBetweenCnecs(nonFrenchCnec, frCnec, coreHubs))
-                .max(comparing(Tuple::_1))
                 .filter(t -> t._1().compareTo(BigDecimal.valueOf(mergeAngle)) < 0)
+                .max(comparing(Tuple::_1))
                 .map(Tuple::_2);
 
     }
@@ -65,7 +67,7 @@ public final class FrenchDefiningCnecFinder {
                                                                                  final List<CoreHub> coreHubs) {
         final BigDecimal angle = coreHubs.stream().filter(Predicate.not(CoreHub::isHvdcHub)).map(CoreHub::clusterVerticeCode)
                 .map(code -> nonFrenchCnec.getPtdfValues().get(code).multiply(frCnec.getPtdfValues().get(code)))
-                .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("Cnecs %S and %S are missing required coordinates for angle computation", frCnec.branchId(), nonFrenchCnec.branchId())));
+                .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("CNECs %S and %S are missing required coordinates for angle computation", frCnec.branchId(), nonFrenchCnec.branchId())));
 
         final BigDecimal frCnecNorm = computeNorm(nonFrenchCnec, coreHubs);
         final BigDecimal nonFrCnecNorm = computeNorm(frCnec, coreHubs);
@@ -77,7 +79,7 @@ public final class FrenchDefiningCnecFinder {
         final BigDecimal norme = coreHubs.stream().map(CoreHub::clusterVerticeCode)
                 .map(code -> cnec.getPtdfValues().get(code))
                 .map(ptdfVal -> ptdfVal.multiply(ptdfVal))
-                .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("Cannot compute norm of Cnec: %S", cnec.branchId())));
+                .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("Cannot compute norm of CNEC: %S", cnec.branchId())));
         return norme.sqrt(MathContext.DECIMAL32);
     }
 
