@@ -10,43 +10,71 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnecAndVertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
+import org.apache.commons.collections4.keyvalue.MultiKey;
 import org.apache.commons.collections4.map.MultiKeyMap;
-import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.computeCnecVertexProduct;
 import static java.math.BigDecimal.ZERO;
-import static java.util.stream.Collectors.toMap;
 
 public class IvaVolumesManager {
 
     private final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex;
-    private final List<CnecRamBranchData> criticalBranches;
+    private final List<VertexToFrenchCnecs> vertexToFrenchCnecs;
     private final List<CoreHub> coreHubs;
 
     public IvaVolumesManager(final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex,
-                             final List<CnecRamBranchData> criticalBranches,
+                             final List<VertexToFrenchCnecs> vertexToFrenchCnecs,
                              final CoreHubsConfiguration coreHubsConfiguration) {
         this.raoResultByVertex = raoResultByVertex;
-        this.criticalBranches = criticalBranches.stream().filter(CnecRamBranchData::isFrench).toList();
+        this.vertexToFrenchCnecs = vertexToFrenchCnecs;
         this.coreHubs = coreHubsConfiguration.getCoreHubs();
+    }
+
+    /**
+     *
+     * @param ivasByCnecAndVertex MultiKeyMap
+     * @param timestamp           the process timestamp
+     * @return                    the output format for the json file
+     */
+    public static IvasByCnecForTimestamp getOrderedIvasByCnec(MultiKeyMap<String, BigDecimal> ivasByCnecAndVertex,
+                                                              OffsetDateTime timestamp) {
+        final List<IvaByCnecAndVertex> ivaByCnecAndVertexList = ivasByCnecAndVertex.entrySet().stream()
+                .map(IvaVolumesManager::getIvaByCnecAndVertex)
+                .sorted((o1, o2) -> o2.iva().compareTo(o1.iva()))
+                .toList();
+        return new IvasByCnecForTimestamp(timestamp, ivaByCnecAndVertexList);
+    }
+
+    private static IvaByCnecAndVertex getIvaByCnecAndVertex(final Map.Entry<MultiKey<? extends String>, BigDecimal> ivaByCnec) {
+        return new IvaByCnecAndVertex(ivaByCnec.getKey().getKey(0), ivaByCnec.getKey().getKey(1), ivaByCnec.getValue());
     }
 
     /**
      * @return Map with CNEC branch ID as key, total IVA as value
      */
-    public Map<String, BigDecimal> computeTotalIvas() {
+    public MultiKeyMap<String, BigDecimal> computeTotalIvas() {
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = computeProjectedIvas();
         final MultiKeyMap<String, BigDecimal> sharedIvas = computeSharedIvas(projectedIvas);
-        return criticalBranches.stream().map(CnecRamBranchData::branchId)
-                .collect(toMap(Function.identity(), branchId -> getMaxIvaForBranch(branchId, sharedIvas, projectedIvas)));
+        final MultiKeyMap<String, BigDecimal> totalIvas = new MultiKeyMap<>();
+        vertexToFrenchCnecs.forEach(vfc -> {
+            final String vertexId = vertexIdToString(vfc.vertex());
+            vfc.frenchCnecs().forEach(cnec -> {
+                final String branchId = cnec.branchId();
+                totalIvas.put(branchId, vertexId, getMaxIvaForBranch(branchId, sharedIvas, projectedIvas));
+            });
+        });
+        return totalIvas;
     }
 
     private BigDecimal getMaxIvaForBranch(final String branchId,
@@ -62,7 +90,11 @@ public class IvaVolumesManager {
                                           final MultiKeyMap<String, BigDecimal> projectedIvas,
                                           final Vertex vertex) {
         final String vertexIdAsString = vertexIdToString(vertex);
-        return sharedIvas.get(branchId, vertexIdAsString).add(projectedIvas.get(branchId, vertexIdAsString));
+        final BigDecimal sharedIva = sharedIvas.get(branchId, vertexIdAsString);
+        final BigDecimal projectedIva = projectedIvas.get(branchId, vertexIdAsString);
+        final BigDecimal sharedIvaNotNull = sharedIva != null ? sharedIva : ZERO;
+        final BigDecimal projectedIvaNotNull = projectedIva != null ? projectedIva : ZERO;
+        return sharedIvaNotNull.add(projectedIvaNotNull);
     }
 
     /**
@@ -73,14 +105,17 @@ public class IvaVolumesManager {
      */
     public MultiKeyMap<String, BigDecimal> computeProjectedIvas() {
         final MultiKeyMap<String, BigDecimal> projectedIvasByCnec = new MultiKeyMap<>();
-        criticalBranches.forEach(cnec -> raoResultByVertex.forEach(
-                (vertex, result) -> projectedIvasByCnec.put(cnec.branchId(), vertexIdToString(vertex), getProjectedIva(cnec, result, vertex))));
+        vertexToFrenchCnecs.forEach(vfc -> {
+            final Vertex vertex = vfc.vertex();
+            final DichotomyResult<RaoSuccessResponse> dichotomyResult = raoResultByVertex.get(vertex);
+            vfc.frenchCnecs().forEach(cnec -> projectedIvasByCnec.put(cnec.branchId(), vertexIdToString(vertex), getProjectedIva(cnec, dichotomyResult, vertex)));
+        });
         return projectedIvasByCnec;
     }
 
-    private @NotNull BigDecimal getProjectedIva(final CnecRamBranchData cnec,
-                                                final DichotomyResult<RaoSuccessResponse> result,
-                                                final Vertex vertex) {
+    private BigDecimal getProjectedIva(final CnecRamBranchData cnec,
+                                       final DichotomyResult<RaoSuccessResponse> result,
+                                       final Vertex vertex) {
         if (result.getLowestInvalidStep() == null || cnec.isPresolved()) {
             return ZERO;
         }
@@ -94,14 +129,22 @@ public class IvaVolumesManager {
      */
     public MultiKeyMap<String, BigDecimal> computeSharedIvas(MultiKeyMap<String, BigDecimal> projectedIvas) {
         final MultiKeyMap<String, BigDecimal> sharedIvasByCnec = new MultiKeyMap<>();
-        criticalBranches.forEach(cnec -> raoResultByVertex.forEach(
-                (vertex, result) -> {
-                    final String vertexIdAsString = vertexIdToString(vertex);
-                    final BigDecimal sharedIvaValue = getSharedIvaValue(cnec, vertex, result, projectedIvas.get(cnec.branchId(), vertexIdAsString));
-                    sharedIvasByCnec.put(cnec.branchId(), vertexIdAsString, sharedIvaValue);
-                }));
-
+        vertexToFrenchCnecs.forEach(vfc -> {
+            final Vertex vertex = vfc.vertex();
+            final DichotomyResult<RaoSuccessResponse> dichotomyResult = raoResultByVertex.get(vertex);
+            vfc.frenchCnecs().forEach(cnec -> fillWithSharedIvas(projectedIvas, cnec, vertex, dichotomyResult, sharedIvasByCnec));
+        });
         return sharedIvasByCnec;
+    }
+
+    private void fillWithSharedIvas(final MultiKeyMap<String, BigDecimal> projectedIvas,
+                                    final CnecRamBranchData cnec,
+                                    final Vertex vertex,
+                                    final DichotomyResult<RaoSuccessResponse> dichotomyResult,
+                                    final MultiKeyMap<String, BigDecimal> sharedIvasByCnec) {
+        final String vertexIdAsString = vertexIdToString(vertex);
+        final BigDecimal sharedIvaValue = getSharedIvaValue(cnec, vertex, dichotomyResult, projectedIvas.get(cnec.branchId(), vertexIdAsString));
+        sharedIvasByCnec.put(cnec.branchId(), vertexIdAsString, sharedIvaValue);
     }
 
     private static String vertexIdToString(final Vertex vertex) {

@@ -7,6 +7,8 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.services;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayFileResource;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnecAndVertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
 import com.farao_community.farao.minio_adapter.starter.MinioAdapter;
 import com.powsybl.commons.report.ReportNode;
 import com.powsybl.iidm.network.Network;
@@ -17,10 +19,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Objects;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.TEST_TIMESTAMP;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.createFileResource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,7 +38,6 @@ import static org.mockito.Mockito.when;
 class FileExporterTest {
 
     private static final String RESULT_OK = "resultOK";
-    private static final OffsetDateTime TIMESTAMP = OffsetDateTime.of(2019, 1, 8, 2, 0, 0, 0, ZoneOffset.UTC);
 
     @MockitoBean
     private MinioAdapter minioAdapter;
@@ -48,7 +52,7 @@ class FileExporterTest {
     void saveNetworkForTimestampTest() {
         final CoreValidIntradayFileResource networkFile = createFileResource("network", Objects.requireNonNull(getClass().getResource("/20210723_0030.uct")));
         final Network network = fileImporter.importNetwork(networkFile);
-        fileExporter.saveNetworkForTimestamp(network, TIMESTAMP);
+        fileExporter.saveNetworkForTimestamp(network, TEST_TIMESTAMP);
         verify(minioAdapter, times(1)).uploadArtifactForTimestamp(anyString(), any(), anyString(), anyString(), any());
     }
 
@@ -57,7 +61,7 @@ class FileExporterTest {
         final CoreValidIntradayFileResource networkFile = createFileResource("network", Objects.requireNonNull(getClass().getResource("/20210723_0030.uct")));
         final Network network = fileImporter.importNetwork(networkFile);
         when(minioAdapter.generatePreSignedUrl(anyString())).thenReturn(RESULT_OK);
-        final String testResult = fileExporter.saveNetworkInArtifact(network, "network/file/path", "TEST", TIMESTAMP);
+        final String testResult = fileExporter.saveNetworkInArtifact(network, "network/file/path", "TEST", TEST_TIMESTAMP);
         assertThat(testResult).isEqualTo(RESULT_OK);
     }
 
@@ -84,11 +88,22 @@ class FileExporterTest {
     @Test
     void makeDestinationMinioPathTest() {
         //winter time
-        final String pathTest1 = fileExporter.makeDestinationMinioPath(TIMESTAMP, "TEST");
-        assertThat(pathTest1).isEqualTo("IDCC/2019/01/08/03_00/TEST/");
+        final String pathTest1 = fileExporter.makeDestinationMinioPath(TEST_TIMESTAMP, "TEST");
+        assertThat(pathTest1).isEqualTo("2019/01/08/03_00/TEST/");
         //Daylight saving time
         final OffsetDateTime timestamp2 = OffsetDateTime.of(2022, 7, 14, 20, 0, 0, 0, ZoneOffset.UTC);
         final String pathTest2 = fileExporter.makeDestinationMinioPath(timestamp2, "DSL_TEST");
-        assertThat(pathTest2).isEqualTo("IDCC/2022/07/14/22_00/DSL_TEST/");
+        assertThat(pathTest2).isEqualTo("2022/07/14/22_00/DSL_TEST/");
+    }
+
+    @Test
+    void saveIvaForTimestampTest() {
+        final IvaByCnecAndVertex iva1 = new IvaByCnecAndVertex("id1", "v1", BigDecimal.ONE);
+        final IvaByCnecAndVertex iva2 = new IvaByCnecAndVertex("id2", "v2", BigDecimal.ZERO);
+        final IvaByCnecAndVertex iva3 = new IvaByCnecAndVertex("id3", "v3", BigDecimal.TEN);
+        final IvasByCnecForTimestamp ivas = new IvasByCnecForTimestamp(TEST_TIMESTAMP, List.of(iva1, iva2, iva3));
+
+        fileExporter.saveIvaForTimestamp(ivas);
+        verify(minioAdapter, times(1)).uploadOutputForTimestamp(anyString(), any(), anyString(), anyString(), any());
     }
 }

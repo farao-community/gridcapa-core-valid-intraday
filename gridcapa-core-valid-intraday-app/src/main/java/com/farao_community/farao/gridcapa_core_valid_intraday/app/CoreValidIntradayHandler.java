@@ -7,6 +7,7 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app;
 
 import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
+import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
@@ -14,6 +15,7 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRam
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.SelectedVertexData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileImporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.PrefilterVertices;
@@ -32,6 +34,7 @@ import com.powsybl.openrao.commons.EICode;
 import com.powsybl.openrao.data.crac.io.fbconstraint.FbConstraintCreationContext;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
+import org.apache.commons.collections4.map.MultiKeyMap;
 import org.slf4j.Logger;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
@@ -45,6 +48,8 @@ import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.FrenchDefiningCnecFinder.getFrenchCnecsDefiningVertices;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager.getOrderedIvasByCnec;
 
 /**
  * @author Marc Schwitzguebel {@literal <marc.schwitzguebel_externe at rte-france.com>}
@@ -99,7 +104,8 @@ public class CoreValidIntradayHandler {
         }
         // select vertices
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
-        final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubsConfiguration.getCoreHubs());
+        final List<CoreHub> coreHubs = coreHubsConfiguration.getCoreHubs();
+        final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubs);
         final List<Vertex> prefilteredVertices = prefilterVertices.prefilterVertices(targetProcessDateTime, globalNetPositions, network, importedVertices, coreValidIntradayTaskParameters);
         businessLogger.info("Prefiltered vertices count: {}", prefilteredVertices.size());
         final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPositions, cnecRamBranchData, coreValidIntradayTaskParameters);
@@ -114,15 +120,18 @@ public class CoreValidIntradayHandler {
         //save network to be able to have different copies per vertex
         fileExporter.saveNetworkForTimestamp(network, coreValidIntradayRequest.getTimestamp());
         //run parallel dichotomy on every chosen vertex
+        final List<Vertex> selectedVertices = getVerticesFromSelectedVertexData(ponderatedSelection);
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
-                getVerticesFromSelectedVertexData(ponderatedSelection),
+                selectedVertices,
                 coreValidIntradayRequest,
                 shiftStudyPointData
         );
         // compute IVAs
-        final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, cnecRamBranchData, coreHubsConfiguration);
-        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        //TODO output IVAs
+        final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefiningVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters);
+        final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, vertexToFrenchCnecs, coreHubsConfiguration);
+        final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
+        // output IVAs
+        fileExporter.saveIvaForTimestamp(getOrderedIvasByCnec(totalIvas, targetProcessDateTime));
         return coreValidIntradayRequest.getId();
     }
 

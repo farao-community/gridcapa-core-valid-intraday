@@ -82,6 +82,7 @@ public class DichotomyRunner {
                                                                 shiftStudyPointData,
                                                                 businessLogger))
                 .withNetworkValidator(new RaoValidator(coreValidIntradayRequest,
+                                                       vertex,
                                                        fileImporter,
                                                        fileExporter,
                                                        raoRunnerClient,
