@@ -23,6 +23,7 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.Prefi
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.VerticesSelector;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dichotomy.DichotomyParallelization;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CnecRamMapper;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.FlowBasedDomainDocument;
@@ -130,7 +131,7 @@ public class CoreValidIntradayHandler {
         );
         // log limiting elements
         raoResultByVertex.forEach((vertex, dichotomyResult) -> {
-            logLimitingElement(vertex, dichotomyResult, vertexToFrenchCnecs, filteredCrac);
+            logLimitingElement(vertex, dichotomyResult, filteredCrac);
         });
         // compute IVAs
         final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, vertexToFrenchCnecs, coreHubsConfiguration, businessLogger);
@@ -142,14 +143,11 @@ public class CoreValidIntradayHandler {
 
     private void logLimitingElement(final Vertex vertex,
                                     final DichotomyResult<RaoSuccessResponse> dichotomyResult,
-                                    final List<VertexToFrenchCnecs> vertexToFrenchCnecs,
                                     final Crac filteredCrac) {
         if (hasRaoResult(dichotomyResult.getLowestInvalidStep())) {
             final RaoResult raoResult = dichotomyResult.getLowestInvalidStep().getRaoResult();
-            final Optional<VertexToFrenchCnecs> first = vertexToFrenchCnecs.stream().filter(vfc -> vfc.vertex().equals(vertex)).findFirst();
-            final CnecRamBranchData data = first.map(toFrenchCnecs -> toFrenchCnecs.frenchCnecs().getFirst()).orElse(null);
-            final String frenchBranchId = data != null ? data.branchId() : null;
-            businessLogger.info("Limiting elements for vertex {}: {}", vertex.vertexId(), getLimitingElement(filteredCrac, raoResult));
+            final String limitingElement = getLimitingElement(filteredCrac, raoResult);
+            businessLogger.info("Limiting elements for vertex {}: {}", vertex.vertexId(), limitingElement);
         }
     }
 
@@ -205,7 +203,7 @@ public class CoreValidIntradayHandler {
     }
 
     private Crac filterFrenchCnec(final Crac crac) {
-        final List<Cnec> nonFrCnecs = crac.getCnecs().stream().filter(cnec -> !cnec.getOperator().equals("FR")).toList();
+        final List<Cnec> nonFrCnecs = crac.getCnecs().stream().filter(cnec -> !cnec.getOperator().equals(CoreValidIntradayConstants.FRENCH_OPERATOR)).toList();
         nonFrCnecs.forEach(nonFrCnec -> crac.removeCnec(nonFrCnec.getId()));
         return crac;
     }
