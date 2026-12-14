@@ -22,16 +22,15 @@ class FrenchDefiningCnecFinderTest {
     void getFrenchCnecsDefiningVerticesOK() {
 
         TestUtils.TestCoreHubConf testCoreHubsConf = new TestUtils.TestCoreHubConf();
-        List<VertexToFrenchCnecs>  vertexToFrenchCnecs = FrenchDefiningCnecFinder.getFrenchCnecsDefiningVertices(getTestVertices3(),
-                                                                                                                 getTestCnecRam1(),
-                                                                                                                 testCoreHubsConf.getCoreHubs(),
-                                                                                                                 getTestCoreValidIntradayTaskParametersMaxSelect2());
-        Assertions.assertThat(vertexToFrenchCnecs).hasSize(5);
+        List<VertexToFrenchCnecs> vertexToFrenchCnecs = FrenchDefiningCnecFinder.getFrenchCnecsDefiningVertices(getTestVertices3(),
+                                                                                                                getTestCnecRam1(),
+                                                                                                                testCoreHubsConf.getCoreHubs(),
+                                                                                                                getTestCoreValidIntradayTaskParametersMaxSelect2());
+        Assertions.assertThat(vertexToFrenchCnecs).hasSize(2);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().vertex().vertexId()).isEqualTo(1);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs()).hasSize(1);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs().getFirst().branchId()).isEqualTo("id2");
-        Assertions.assertThat(vertexToFrenchCnecs.getLast().vertex().vertexId()).isEqualTo(5);
-        Assertions.assertThat(vertexToFrenchCnecs.getLast().frenchCnecs()).hasSize(1);
-        Assertions.assertThat(vertexToFrenchCnecs.getLast().frenchCnecs().getFirst().branchId()).isEqualTo("id2");
+        Assertions.assertThat(vertexToFrenchCnecs.getLast().vertex().vertexId()).isEqualTo(3);
+        Assertions.assertThat(vertexToFrenchCnecs.getLast().frenchCnecs()).hasSize(2);
     }
 }

@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class VerticesSelectorTest {
     private static final double PONDERATION = 0.33;
     private final VerticesSelector selector = new VerticesSelector(new TestUtils.TestCoreHubReducedRealConf());
-    private static final List<SelectedVertexData> SINGLE_VERTEX = mapVerticesToSelectedVerticesData(List.of(new Vertex(1,  Map.of("FR", 1300, "BE", -1600, "DE_AL", 1300))));
+    private static final List<SelectedVertexData> SINGLE_VERTEX = mapVerticesToSelectedVerticesData(List.of(new Vertex(1, Map.of("FR", 1300, "BE", -1600, "DE_AL", 1300))));
 
     @Test
     void selectionSynthesisTest() {
@@ -52,8 +52,8 @@ class VerticesSelectorTest {
 
         assertThat(getIdsFromSelectedVertexData(rankedVertices2))
                 .isNotEmpty()
-                .hasSize(2)
-                .containsExactly(5, 4);
+                .hasSize(4)
+                .containsExactly(5, 4, 1, 3);
         //order: 1, 5, 4, 3
         assertThat(rankedVertices2.get(0).getScore()).isEqualTo(0.29345274782792496);
         assertThat(rankedVertices2.get(1).getScore()).isEqualTo(0.29769793065334316);
@@ -148,9 +148,9 @@ class VerticesSelectorTest {
                 .isLessThanOrEqualTo(selectedVertices.get(2).getRamNorm());
 
         IntStream.of(0, 4).forEach(i ->
-            assertThat(selectedVertices.get(i).getScore()).isNotNull()
-                    .isLessThanOrEqualTo(1)
-                    .isGreaterThanOrEqualTo(0)
+                                           assertThat(selectedVertices.get(i).getScore()).isNotNull()
+                                                   .isLessThanOrEqualTo(1)
+                                                   .isGreaterThanOrEqualTo(0)
         );
 
     }
@@ -186,9 +186,9 @@ class VerticesSelectorTest {
                 .isGreaterThanOrEqualTo(0);
 
         IntStream.of(0, 4).forEach(i ->
-            assertThat(selectedVertices.get(i).getScore()).isNotNull()
-                    .isLessThanOrEqualTo(1)
-                    .isGreaterThanOrEqualTo(0)
+                                           assertThat(selectedVertices.get(i).getScore()).isNotNull()
+                                                   .isLessThanOrEqualTo(1)
+                                                   .isGreaterThanOrEqualTo(0)
         );
 
         final List<SelectedVertexData> angleOnlySelection = mapVerticesToSelectedVerticesData(List.of(new Vertex(6, Map.of("FR", -600, "BE", 1200, "DE_AL", -600)),

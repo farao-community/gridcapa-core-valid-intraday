@@ -17,9 +17,11 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexT
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.collections4.keyvalue.MultiKey;
 import org.apache.commons.collections4.map.MultiKeyMap;
+import org.slf4j.Logger;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -31,13 +33,16 @@ public class IvaVolumesManager {
     private final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex;
     private final List<VertexToFrenchCnecs> vertexToFrenchCnecs;
     private final List<CoreHub> coreHubs;
+    private final Logger businessLogger;
 
     public IvaVolumesManager(final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex,
                              final List<VertexToFrenchCnecs> vertexToFrenchCnecs,
-                             final CoreHubsConfiguration coreHubsConfiguration) {
+                             final CoreHubsConfiguration coreHubsConfiguration,
+                             final Logger businessLogger) {
         this.raoResultByVertex = raoResultByVertex;
         this.vertexToFrenchCnecs = vertexToFrenchCnecs;
         this.coreHubs = coreHubsConfiguration.getCoreHubs();
+        this.businessLogger = businessLogger;
     }
 
     /**
@@ -50,7 +55,7 @@ public class IvaVolumesManager {
                                                               OffsetDateTime timestamp) {
         final List<IvaByCnecAndVertex> ivaByCnecAndVertexList = ivasByCnecAndVertex.entrySet().stream()
                 .map(IvaVolumesManager::getIvaByCnecAndVertex)
-                .sorted((o1, o2) -> o2.iva().compareTo(o1.iva()))
+                .sorted(Comparator.comparing(IvaByCnecAndVertex::vertexId).thenComparing((o1, o2) -> o2.iva().compareTo(o1.iva())))
                 .toList();
         return new IvasByCnecForTimestamp(timestamp, ivaByCnecAndVertexList);
     }
@@ -85,7 +90,7 @@ public class IvaVolumesManager {
                 .orElse(ZERO);
     }
 
-    private static BigDecimal getTotalIva(final String branchId,
+    private BigDecimal getTotalIva(final String branchId,
                                           final MultiKeyMap<String, BigDecimal> sharedIvas,
                                           final MultiKeyMap<String, BigDecimal> projectedIvas,
                                           final Vertex vertex) {
@@ -94,6 +99,7 @@ public class IvaVolumesManager {
         final BigDecimal projectedIva = projectedIvas.get(branchId, vertexIdAsString);
         final BigDecimal sharedIvaNotNull = sharedIva != null ? sharedIva : ZERO;
         final BigDecimal projectedIvaNotNull = projectedIva != null ? projectedIva : ZERO;
+        businessLogger.info("[IVAs] for CNEC id: {} and vertex id: {}, projected IVA = [{}], shared IVA = [{}]", branchId, vertexIdAsString, projectedIvaNotNull, sharedIvaNotNull);
         return sharedIvaNotNull.add(projectedIvaNotNull);
     }
 
