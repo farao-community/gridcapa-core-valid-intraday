@@ -26,8 +26,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 
@@ -44,9 +42,9 @@ public class FileExporter {
     private static final String RAO_PARAMETERS_FILE_NAME = "raoParameters.json";
     private static final DateTimeFormatter NETWORK_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd_HHmm_'network.xiidm'");
     private static final String TARGET_PROCESS = "CORE_VALID_INTRADAY";
-    private static final String ZONE_ID = "Europe/Paris";
     private static final String XIIDM_EXTENSION = "xiidm";
     private static final String JSON = "JSON";
+    private static final String OUTPUT = "OUTPUT";
 
     private final MinioAdapter minioAdapter;
 
@@ -57,14 +55,15 @@ public class FileExporter {
     public void saveIvaForTimestamp(final IvasByCnecForTimestamp totalIvas) {
         try (final InputStream ivaJson = new ByteArrayInputStream(ivaToJson(totalIvas))) {
             final OffsetDateTime timestamp = totalIvas.getTimestamp();
-            final String outputPath = DateTimeFormatter.ofPattern(MINIO_DESTINATION_PATH_FORMAT).format(timestamp) + IVA_BRANCH_JSON_FILE_NAME;
+            final String outputPath = DateTimeFormatter.ofPattern(MINIO_DESTINATION_PATH_FORMAT).format(timestamp) + OUTPUT + MINIO_PATH_SEPARATOR + IVA_BRANCH_JSON_FILE_NAME;
             minioAdapter.uploadOutputForTimestamp(outputPath, ivaJson, TARGET_PROCESS, IVA_RESULT, timestamp);
         } catch (IOException e) {
             throw new CoreValidIntradayInternalException("Could not export IVA file", e);
         }
     }
 
-    public void saveNetworkForTimestamp(final Network network, final OffsetDateTime targetDateTime) {
+    public void saveNetworkForTimestamp(final Network network,
+                                        final OffsetDateTime targetDateTime) {
         try (final InputStream xiidm = getNetworkInputStreamInXiidmFormat(network)) {
             minioAdapter.uploadArtifactForTimestamp(XIIDM + MINIO_PATH_SEPARATOR + NETWORK_FORMATTER.format(targetDateTime), xiidm, TARGET_PROCESS, "", targetDateTime);
         } catch (IOException e) {
@@ -72,7 +71,10 @@ public class FileExporter {
         }
     }
 
-    public String saveNetworkInArtifact(final Network network, final String networkFilePath, final String fileType, final OffsetDateTime processTargetDateTime) {
+    public String saveNetworkInArtifact(final Network network,
+                                        final String networkFilePath,
+                                        final String fileType,
+                                        final OffsetDateTime processTargetDateTime) {
         try (final InputStream is = getNetworkInputStreamInXiidmFormat(network)) {
             minioAdapter.uploadArtifactForTimestamp(networkFilePath, is, TARGET_PROCESS, fileType, processTargetDateTime);
         } catch (IOException e) {
@@ -96,7 +98,8 @@ public class FileExporter {
         return minioAdapter.generatePreSignedUrl(raoParametersDestinationPath);
     }
 
-    public String saveCracInJsonFormat(final Crac crac, final OffsetDateTime timestamp) {
+    public String saveCracInJsonFormat(final Crac crac,
+                                       final OffsetDateTime timestamp) {
         final MemDataSource memDataSource = new MemDataSource();
         final String jsonCracFileName = String.format("crac_%s.json", removeIllegalCharacter(timestamp.toString()));
         try (final OutputStream os = memDataSource.newOutputStream(jsonCracFileName, false)) {
@@ -117,9 +120,9 @@ public class FileExporter {
         return url.replace(":", "");
     }
 
-    public String makeDestinationMinioPath(final OffsetDateTime offsetDateTime, final String fileType) {
-        final ZonedDateTime targetDateTime = offsetDateTime.atZoneSameInstant(ZoneId.of(ZONE_ID));
-        return DateTimeFormatter.ofPattern(MINIO_DESTINATION_PATH_FORMAT).format(targetDateTime)
+    public String makeDestinationMinioPath(final OffsetDateTime offsetDateTime,
+                                           final String fileType) {
+        return DateTimeFormatter.ofPattern(MINIO_DESTINATION_PATH_FORMAT).format(offsetDateTime)
                + fileType + MINIO_PATH_SEPARATOR;
     }
 

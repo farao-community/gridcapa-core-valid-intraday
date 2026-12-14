@@ -17,6 +17,7 @@ import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.collections4.map.MultiKeyMap;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.slf4j.Logger;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -34,6 +35,7 @@ import static org.mockito.Mockito.when;
 class IvaVolumesManagerTest {
 
     private static final List<com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData> TEST_CNEC_RAM_IVAS = getTestCnecRamIvas();
+    private static final Logger BUSINESS_LOGGER = mock(Logger.class);
 
     @Test
     void computeTotalIvasTest() {
@@ -44,7 +46,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         for (final Vertex v : testVertices) {
@@ -63,7 +65,7 @@ class IvaVolumesManagerTest {
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
 
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         totalIvas.values().forEach(v -> assertThat(v).isZero());
@@ -78,7 +80,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
         for (final Vertex v : testVertices) {
@@ -97,7 +99,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = ivaVolumesManager.computeProjectedIvas();
         for (final Vertex v : testVertices) {
@@ -119,7 +121,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> projectedIvas = ivaVolumesManager.computeProjectedIvas();
 
@@ -135,7 +137,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
         for (final Vertex v : testVertices) {
@@ -158,7 +160,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
         sharedIvas.values().forEach(v -> assertThat(v).isZero());
@@ -172,7 +174,7 @@ class IvaVolumesManagerTest {
         final List<Vertex> testVertices = getTestVertices();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResults = testVertices.stream().collect(Collectors.toMap(vertex -> vertex, vertex -> dichotomoyResult));
         final List<VertexToFrenchCnecs> vfcs = testVertices.stream().map(v -> new VertexToFrenchCnecs(v, TEST_CNEC_RAM_IVAS)).toList();
-        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig);
+        IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResults, vfcs, coreHubsConfig, BUSINESS_LOGGER);
 
         final MultiKeyMap<String, BigDecimal> sharedIvas = ivaVolumesManager.computeSharedIvas(ivaVolumesManager.computeProjectedIvas());
         sharedIvas.values().forEach(v -> assertThat(v).isZero());
@@ -195,11 +197,17 @@ class IvaVolumesManagerTest {
         final IvaByCnecAndVertex iva1 = new IvaByCnecAndVertex("id1", "v1", BigDecimal.ONE);
         final IvaByCnecAndVertex iva2 = new IvaByCnecAndVertex("id2", "v2", BigDecimal.ZERO);
         final IvaByCnecAndVertex iva3 = new IvaByCnecAndVertex("id3", "v3", BigDecimal.TEN);
+        final IvaByCnecAndVertex iva4 = new IvaByCnecAndVertex("id4", "v1", BigDecimal.ZERO);
+        final IvaByCnecAndVertex iva5 = new IvaByCnecAndVertex("id5", "v2", BigDecimal.TEN);
+        final IvaByCnecAndVertex iva6 = new IvaByCnecAndVertex("id6", "v3", BigDecimal.ONE);
 
         testMap.put(iva1.cnecId(), iva1.vertexId(), iva1.iva());
         testMap.put(iva2.cnecId(), iva2.vertexId(), iva2.iva());
         testMap.put(iva3.cnecId(), iva3.vertexId(), iva3.iva());
+        testMap.put(iva4.cnecId(), iva4.vertexId(), iva4.iva());
+        testMap.put(iva5.cnecId(), iva5.vertexId(), iva5.iva());
+        testMap.put(iva6.cnecId(), iva6.vertexId(), iva6.iva());
         final IvasByCnecForTimestamp orderedIvasByCnec = getOrderedIvasByCnec(testMap, TEST_TIMESTAMP);
-        Assertions.assertThat(orderedIvasByCnec.getIvasByCnecAndVertice()).containsExactly(iva3, iva1, iva2);
+        Assertions.assertThat(orderedIvasByCnec.getIvasByCnecAndVertice()).containsExactly(iva1, iva4, iva5, iva2, iva3, iva6);
     }
 }

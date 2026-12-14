@@ -34,21 +34,27 @@ public final class FrenchDefiningCnecFinder {
                                                                            final List<CoreHub> coreHubs,
                                                                            final CoreValidIntradayTaskParameters taskParameters) {
 
-        return filteredVertices.stream().map(vertex -> vertexToFrenchCnecs(vertex, cnecs, coreHubs, taskParameters)).toList();
+        return filteredVertices.stream().map(vertex -> vertexToFrenchCnecs(vertex, cnecs, coreHubs, taskParameters))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .limit(taskParameters.getMaxSelectedVertices())
+                .toList();
     }
 
-    private static VertexToFrenchCnecs vertexToFrenchCnecs(final Vertex vertex,
-                                                           final List<CnecRamBranchData> cnecs,
-                                                           final List<CoreHub> coreHubs,
-                                                           final CoreValidIntradayTaskParameters taskParameters) {
+    private static Optional<VertexToFrenchCnecs> vertexToFrenchCnecs(final Vertex vertex,
+                                                                     final List<CnecRamBranchData> cnecs,
+                                                                     final List<CoreHub> coreHubs,
+                                                                     final CoreValidIntradayTaskParameters taskParameters) {
 
         final List<CnecRamBranchData> marginFilteredCnecs = filterCnecsByMarginForVertex(vertex, cnecs, coreHubs, taskParameters.getRamMargin());
         final List<CnecRamBranchData> frenchNonLimitedCnecs = getFrenchNonLimitingCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> nonFrenchLimitingCnecs = getNonFrenchLimitingCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> frenchCorrespondingCnecs = nonFrenchLimitingCnecs.stream()
                 .map(nonFrenchCnec -> getVertexCorrepondingFrenchCnec(nonFrenchCnec, frenchNonLimitedCnecs, coreHubs, taskParameters.getMergeAngle()))
-                .filter(Optional::isPresent).map(Optional::get).toList();
-        return new VertexToFrenchCnecs(vertex, frenchCorrespondingCnecs);
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .toList();
+        return frenchCorrespondingCnecs.isEmpty() ? Optional.empty() : Optional.of(new VertexToFrenchCnecs(vertex, frenchCorrespondingCnecs));
     }
 
     private static Optional<CnecRamBranchData> getVertexCorrepondingFrenchCnec(final CnecRamBranchData nonFrenchCnec,

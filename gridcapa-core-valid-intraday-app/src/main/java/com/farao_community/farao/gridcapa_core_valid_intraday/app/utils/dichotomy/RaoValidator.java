@@ -63,6 +63,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
         final String networkPresignedUrl = fileExporter.saveNetworkInArtifact(network, scaledNetworkDirPath + scaledNetworkName, "", coreValidIntradayRequest.getTimestamp());
         final RaoRequest raoRequest = buildRaoRequest(networkPresignedUrl, "CORE/VALID/IDCC/" + scaledNetworkDirPath);
         try {
+            businessLogger.info("[RAO STEP START]");
             LOGGER.info("RAO request sent: {}", raoRequest);
             final AbstractRaoResponse abstractRaoResponse = raoRunnerClient.runRao(raoRequest);
             LOGGER.info("RAO response received: {}", abstractRaoResponse);
@@ -75,7 +76,10 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
 
             final RaoSuccessResponse raoResponse = (RaoSuccessResponse) abstractRaoResponse;
             final RaoResult raoResult = fileImporter.importRaoResult(raoResponse.getRaoResultFileUrl(), fileImporter.importCracFromJson(raoResponse.getCracFileUrl(), network));
-            return DichotomyStepResult.fromNetworkValidationResult(raoResult, raoResponse);
+            final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse = DichotomyStepResult.fromNetworkValidationResult(raoResult, raoResponse);
+            businessLogger.info("[RAO STEP END] : is valid [{}], reason invalid: {}",
+                                raoSuccessResponse.isValid(), raoSuccessResponse.getReasonInvalid());
+            return raoSuccessResponse;
         } catch (RuntimeException e) {
             throw new ValidationException("RAO run failed", e);
         }
