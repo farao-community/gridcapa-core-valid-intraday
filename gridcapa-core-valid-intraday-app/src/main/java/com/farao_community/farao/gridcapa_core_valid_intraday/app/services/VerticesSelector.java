@@ -30,8 +30,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.computeCnecVertexProduct;
-import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getEICodeFromHub;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.dataErrorWithMessage;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getEICodeFromHub;
 import static com.google.common.base.Predicates.and;
 import static java.util.Comparator.comparingDouble;
 import static java.util.Comparator.comparingInt;
@@ -78,16 +78,17 @@ public class VerticesSelector {
         orderByConstrainedValue(selectedVertexDatas, cnecRamBranchData, ponderationToQuotient(ponderationConstrained));
         return selectedVertexDatas.stream()
                 .sorted(ORDER_BY_PONDERATION)
-                .limit(parameters.getMaxSelectedVertices())
+                // multiply by two to be sure there are enough, limit will be put in french corresponding CNECs
+                .limit(parameters.getMaxSelectedVertices() * 2L)
                 .toList();
     }
 
     /**
      * Scores the vertices based on distance
      *
-     * @param importedVertices  all considered vertices
+     * @param importedVertices   all considered vertices
      * @param globalNetPositions contains the market positions
-     * @param ponderation       the distance ponderation for scoring
+     * @param ponderation        the distance ponderation for scoring
      */
     public void orderByDistance(final List<SelectedVertexData> importedVertices,
                                 final Map<String, Double> globalNetPositions,
@@ -112,9 +113,9 @@ public class VerticesSelector {
     /**
      * Scores the vertices based on angle
      *
-     * @param importedVertices  all considered vertices
+     * @param importedVertices   all considered vertices
      * @param globalNetPositions contains the market positions
-     * @param ponderation       the angle ponderation for scoring
+     * @param ponderation        the angle ponderation for scoring
      */
     public void orderByAngle(final List<SelectedVertexData> importedVertices,
                              final Map<String, Double> globalNetPositions,
@@ -316,7 +317,7 @@ public class VerticesSelector {
     }
 
     /**
-     * @param globalNetPositions  contains the market positions
+     * @param globalNetPositions contains the market positions
      * @param selectedVertexData the considered selectedVertexData
      * @return the selectedVertexData and its distance from the market
      */
@@ -349,7 +350,7 @@ public class VerticesSelector {
     }
 
     /**
-     * @param globalNetPositions  contains the market positions
+     * @param globalNetPositions contains the market positions
      * @param selectedVertexData the considered selectedVertexData
      * @return the selectedVertexData and its distance from the market by direction and angle (uses cosinus)
      */

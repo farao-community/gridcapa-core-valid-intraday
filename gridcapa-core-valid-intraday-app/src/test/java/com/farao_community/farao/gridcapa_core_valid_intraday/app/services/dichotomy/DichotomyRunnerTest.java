@@ -24,11 +24,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Objects;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.TEST_TIMESTAMP;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -62,7 +62,7 @@ class DichotomyRunnerTest {
         when(coreHubsConfiguration.getCoreHubs()).thenReturn(new TestUtils.TestCoreHubReducedRealConf().getCoreHubs());
         when(minioAdapter.getFile(anyString())).thenReturn(Objects.requireNonNull(getClass().getResourceAsStream("/shift/network_12_nodes_disconnected_hvdc.xiidm")));
         final CoreValidIntradayRequest coreValidIntradayRequest = mock(CoreValidIntradayRequest.class);
-        final OffsetDateTime timestamp = OffsetDateTime.of(2019, 1, 8, 2, 0, 0, 0, ZoneOffset.UTC);
+        final OffsetDateTime timestamp = TEST_TIMESTAMP;
         when(coreValidIntradayRequest.getTimestamp()).thenReturn(timestamp);
         when(coreValidIntradayRequest.getId()).thenReturn("id_123");
         when(coreValidIntradayRequest.getCurrentRunId()).thenReturn("run_id_123");
