@@ -29,8 +29,10 @@ class CoreHubsConfigurationTest {
         Assertions.assertThat(coreHubsConfiguration.getCoreHubs())
                 .isNotNull()
                 .hasSize(14);
-        final CoreHub coreHubFrance = new CoreHub("France", "FR", "PTDF_FR", "FR-CORE", "FR", false, false, 1, Country.FR);
-        final CoreHub coreHubHvdc = new CoreHub("Hub Allemagne AleGro", "DE_ALEGrO", "PTDF_DE_AL", "ALDE-CORE", "DE_AL", true, false, 1, Country.DE);
-        Assertions.assertThat(coreHubsConfiguration.getCoreHubs()).contains(coreHubFrance, coreHubHvdc);
+        final CoreHub coreHubFrance = new CoreHub("France", "FR", "PTDF_FR", "FR-CORE", "FR", false, false, true, 1, Country.FR);
+        final CoreHub coreHubHvdc = new CoreHub("Hub Allemagne AleGro", "DE_ALEGrO", "PTDF_DE_AL", "ALDE-CORE", "DE_AL", true, false, true, 1, Country.DE);
+        final CoreHub coreHubNotPrefilter = new CoreHub("Slovaquie", "SK", "PTDF_SK", "SK-CORE", "SK", false, false, false, 1, Country.SK);
+
+        Assertions.assertThat(coreHubsConfiguration.getCoreHubs()).contains(coreHubFrance, coreHubHvdc, coreHubNotPrefilter);
     }
 }

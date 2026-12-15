@@ -8,5 +8,5 @@ package com.farao_community.farao.gridcapa_core_valid_commons.core_hub;
 
 import com.powsybl.iidm.network.Country;
 
-public record CoreHub(String name, String ramcep2Code, String flowbasedCode, String forecastCode, String clusterVerticeCode, boolean isHvdcHub, boolean isAhcHub, double coefficient, Country country) {
+public record CoreHub(String name, String ramcep2Code, String flowbasedCode, String forecastCode, String clusterVerticeCode, boolean isHvdcHub, boolean isAhcHub, boolean isCapacityFilter, double coefficient, Country country) {
 }

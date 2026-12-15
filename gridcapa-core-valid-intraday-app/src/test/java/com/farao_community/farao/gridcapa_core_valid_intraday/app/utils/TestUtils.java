@@ -187,9 +187,9 @@ public final class TestUtils {
         @Override
         public List<CoreHub> getCoreHubs() {
             return List.of(
-                    new CoreHub("Test1", "ram1", "fb1", "FR-CORE", "AA", false, false, 1, Country.FR),
-                    new CoreHub("Test2", "ram2", "fb2", "DE-CORE", "BB", false, false, 1, Country.DE),
-                    new CoreHub("Test3", "ram3", "fb3", "BE-CORE", "CC", false, false, 1, Country.BE)
+                    new CoreHub("Test1", "ram1", "fb1", "FR-CORE", "AA", false, false, true, 1, Country.FR),
+                    new CoreHub("Test2", "ram2", "fb2", "DE-CORE", "BB", false, false, true, 1, Country.DE),
+                    new CoreHub("Test3", "ram3", "fb3", "BE-CORE", "CC", false, false, true, 1, Country.BE)
             );
         }
     }
@@ -202,9 +202,9 @@ public final class TestUtils {
         @Override
         public List<CoreHub> getCoreHubs() {
             return List.of(
-                    new CoreHub("Test1", "ram1", "fb1", "FR-CORE", FR, false, false, 1, Country.FR),
-                    new CoreHub("Test2", "ram2", "fb2", "DE-CORE", BE, false, false, 1, Country.BE),
-                    new CoreHub("Test3", "ram3", "fb3", "BE-CORE", DE_AL, true, false, 1, Country.DE)
+                    new CoreHub("Test1", "ram1", "fb1", "FR-CORE", FR, false, false, true, 1, Country.FR),
+                    new CoreHub("Test2", "ram2", "fb2", "DE-CORE", BE, false, false, true, 1, Country.BE),
+                    new CoreHub("Test3", "ram3", "fb3", "BE-CORE", DE_AL, true, false, true, 1, Country.DE)
             );
         }
     }
