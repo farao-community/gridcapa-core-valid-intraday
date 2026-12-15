@@ -34,6 +34,7 @@ core-valid-commons:
       cluster-vertice-code: AT
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: AT
     - name: Belgique
@@ -43,6 +44,7 @@ core-valid-commons:
       cluster-vertice-code: BE
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: BE
     - name: République Tchéque
@@ -52,6 +54,7 @@ core-valid-commons:
       cluster-vertice-code: CZ
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: CZ
     - name: Allemagne
@@ -61,6 +64,7 @@ core-valid-commons:
       cluster-vertice-code: DE
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: DE
     - name: France
@@ -70,6 +74,7 @@ core-valid-commons:
       cluster-vertice-code: FR
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: FR
     - name: Croatie
@@ -79,6 +84,7 @@ core-valid-commons:
       cluster-vertice-code: HR
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: false
       coefficient: 1
       country: HR
     - name: Hongrie
@@ -88,6 +94,7 @@ core-valid-commons:
       cluster-vertice-code: HU
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: HU
     - name: Pays-Bas
@@ -97,6 +104,7 @@ core-valid-commons:
       cluster-vertice-code: NL
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: NL
     - name: Pologne
@@ -106,6 +114,7 @@ core-valid-commons:
       cluster-vertice-code: PL
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: PL
     - name: Roumanie
@@ -115,6 +124,7 @@ core-valid-commons:
       cluster-vertice-code: RO
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: RO
     - name: Slovénie
@@ -124,6 +134,7 @@ core-valid-commons:
       cluster-vertice-code: SI
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: false
       coefficient: 1
       country: SI
     - name: Slovaquie
@@ -133,6 +144,7 @@ core-valid-commons:
       cluster-vertice-code: SK
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: false
       coefficient: 1
       country: SK
     - name: Hub Belgique AleGro
@@ -142,6 +154,7 @@ core-valid-commons:
       cluster-vertice-code: BE_AL
       is-hvdc-hub: true
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: BE
     - name: Hub Allemagne AleGro
@@ -151,5 +164,6 @@ core-valid-commons:
       cluster-vertice-code: DE_AL
       is-hvdc-hub: true
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: DE

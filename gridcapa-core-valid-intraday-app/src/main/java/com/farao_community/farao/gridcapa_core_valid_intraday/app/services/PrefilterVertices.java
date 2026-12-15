@@ -156,7 +156,7 @@ public class PrefilterVertices {
     private Map<CoreHub, Pair<Double, Double>> mapCoreHubsGenerationAndLoadToMinMax(final Network network,
                                                                                     final double margin) {
         return coreHubs.stream()
-                .filter(not(CoreHub::isHvdcHub))
+                .filter(not(CoreHub::isHvdcHub).and(CoreHub::isCapacityFilter))
                 .collect(Collectors.toMap(coreHub -> coreHub, coreHub -> getMinMaxPair(coreHub, network, margin)));
     }
 

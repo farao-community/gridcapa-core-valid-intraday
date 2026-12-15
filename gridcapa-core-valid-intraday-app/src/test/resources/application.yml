@@ -59,6 +59,7 @@ core-valid-commons:
       cluster-vertice-code: BE
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: BE
     - name: Hub Belgique AleGro
@@ -68,6 +69,7 @@ core-valid-commons:
       cluster-vertice-code: BE_AL
       is-hvdc-hub: true
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: BE
     - name: Hub Allemagne AleGro
@@ -77,6 +79,7 @@ core-valid-commons:
       cluster-vertice-code: DE_AL
       is-hvdc-hub: true
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: DE
     - name: Allemagne
@@ -86,6 +89,7 @@ core-valid-commons:
       cluster-vertice-code: DE
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: DE
     - name: France
@@ -95,5 +99,6 @@ core-valid-commons:
       cluster-vertice-code: FR
       is-hvdc-hub: false
       is-ahc-hub: false
+      is-capacity-filter: true
       coefficient: 1
       country: FR
