@@ -14,7 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class IvasByCnecForTimestampTest {
+class IvasByCnecAndVertexForTimestampTest {
 
     @Test
     void testCreation() {
@@ -22,8 +22,8 @@ class IvasByCnecForTimestampTest {
         final IvaByCnecAndVertex iva2 = new IvaByCnecAndVertex("id2", "vId2", BigDecimal.ZERO);
         final IvaByCnecAndVertex iva3 = new IvaByCnecAndVertex("id3", "vId3", BigDecimal.TEN);
         final OffsetDateTime now = OffsetDateTime.now();
-        final IvasByCnecForTimestamp ivas = new IvasByCnecForTimestamp(now, List.of(iva1, iva2, iva3));
+        final IvasByCnecAndVertexForTimestamp ivas = new IvasByCnecAndVertexForTimestamp(now, List.of(iva1, iva2, iva3));
         assertEquals(now, ivas.getTimestamp());
-        assertEquals(3, ivas.getIvasByCnecAndVertice().size());
+        assertEquals(3, ivas.getIvasByCnecAndVertex().size());
     }
 }

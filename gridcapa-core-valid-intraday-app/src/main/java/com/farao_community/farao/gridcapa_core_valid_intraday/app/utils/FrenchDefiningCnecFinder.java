@@ -11,17 +11,18 @@ import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
+import org.jetbrains.annotations.NotNull;
 import org.yaml.snakeyaml.util.Tuple;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Predicate;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.computeCnecVertexProduct;
 import static java.math.RoundingMode.HALF_EVEN;
 import static java.util.Comparator.comparing;
+import static java.util.function.Predicate.not;
 
 public final class FrenchDefiningCnecFinder {
 
@@ -71,8 +72,10 @@ public final class FrenchDefiningCnecFinder {
     private static Tuple<BigDecimal, CnecRamBranchData> computeAngleBetweenCnecs(final CnecRamBranchData nonFrenchCnec,
                                                                                  final CnecRamBranchData frCnec,
                                                                                  final List<CoreHub> coreHubs) {
-        final BigDecimal angle = coreHubs.stream().filter(Predicate.not(CoreHub::isHvdcHub)).map(CoreHub::clusterVerticeCode)
-                .map(code -> nonFrenchCnec.getPtdfValues().get(code).multiply(frCnec.getPtdfValues().get(code)))
+        final BigDecimal angle = coreHubs.stream()
+                .filter(not(CoreHub::isHvdcHub))
+                .map(CoreHub::clusterVerticeCode)
+                .map(code -> getMultiplied(nonFrenchCnec, frCnec, code))
                 .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("CNECs %S and %S are missing required coordinates for angle computation", frCnec.branchId(), nonFrenchCnec.branchId())));
 
         final BigDecimal frCnecNorm = computeNorm(nonFrenchCnec, coreHubs);
@@ -80,21 +83,27 @@ public final class FrenchDefiningCnecFinder {
         return new Tuple<>(angle.multiply(frCnecNorm).multiply(nonFrCnecNorm), frCnec);
     }
 
+    private static @NotNull BigDecimal getMultiplied(final CnecRamBranchData nonFrenchCnec,
+                                                   final CnecRamBranchData frCnec,
+                                                   final String code) {
+        return nonFrenchCnec.getPtdfValues().get(code).multiply(frCnec.getPtdfValues().get(code));
+    }
+
     private static BigDecimal computeNorm(final CnecRamBranchData cnec,
                                           final List<CoreHub> coreHubs) {
-        final BigDecimal norme = coreHubs.stream().map(CoreHub::clusterVerticeCode)
+        final BigDecimal norm = coreHubs.stream().map(CoreHub::clusterVerticeCode)
                 .map(code -> cnec.getPtdfValues().get(code))
                 .map(ptdfVal -> ptdfVal.multiply(ptdfVal))
                 .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("Cannot compute norm of CNEC: %S", cnec.branchId())));
-        return norme.sqrt(MathContext.DECIMAL32);
+        return norm.sqrt(MathContext.DECIMAL32);
     }
 
     private static List<CnecRamBranchData> getNonFrenchLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
-        return marginFilteredCnecs.stream().filter(cnec -> !cnec.isFrench() && cnec.isPresolved()).toList();
+        return marginFilteredCnecs.stream().filter(not(CnecRamBranchData::isFrench).and(CnecRamBranchData::isPresolved)).toList();
     }
 
     private static List<CnecRamBranchData> getFrenchNonLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
-        return marginFilteredCnecs.stream().filter(cnec -> cnec.isFrench() && !cnec.isPresolved()).toList();
+        return marginFilteredCnecs.stream().filter(not(CnecRamBranchData::isPresolved).and(CnecRamBranchData::isFrench)).toList();
     }
 
     private static List<CnecRamBranchData> filterCnecsByMarginForVertex(final Vertex vertex,
