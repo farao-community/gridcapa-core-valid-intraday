@@ -23,7 +23,6 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.Prefi
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.VerticesSelector;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dichotomy.DichotomyParallelization;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CnecRamMapper;
-import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import com.farao_community.gridcapa_core_valid_intraday.xsd.f645.FlowBasedDomainDocument;
@@ -31,6 +30,7 @@ import com.powsybl.commons.report.ReportNode;
 import com.powsybl.glsk.api.GlskDocument;
 import com.powsybl.glsk.commons.ZonalData;
 import com.powsybl.iidm.modification.scalable.Scalable;
+import com.powsybl.iidm.network.Country;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.commons.Unit;
 import com.powsybl.openrao.data.crac.api.Crac;
@@ -100,7 +100,7 @@ public class CoreValidIntradayHandler {
         final List<Vertex> importedVertices = fileImporter.importVertices(coreValidIntradayRequest.getVertices());
         final Network network = fileImporter.importNetwork(coreValidIntradayRequest.getCgm());
         final GlskDocument glskDocument = fileImporter.importGlskFile(coreValidIntradayRequest.getGlsk());
-        final Crac filteredCrac = filterFrenchCnec(fileImporter.importMergedCnec(coreValidIntradayRequest.getMergedCnec(), network, targetProcessDateTime).getCrac());
+        final Crac filteredCrac = filterFrenchCnecs(fileImporter.importMergedCnec(coreValidIntradayRequest.getMergedCnec(), network, targetProcessDateTime).getCrac());
         final ReferenceProgram marketPoints = fileImporter.importReferenceProgram(coreValidIntradayRequest.getMarketPoint(), targetProcessDateTime);
         // select vertices
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
@@ -182,15 +182,15 @@ public class CoreValidIntradayHandler {
                                              final RaoResult raoResult) {
         double worstMargin = Double.MAX_VALUE;
         Optional<FlowCnec> worstCnec = Optional.empty();
-        for (FlowCnec flowCnec : crac.getFlowCnecs()) {
+        for (final FlowCnec flowCnec : crac.getFlowCnecs()) {
             final double margin = computeFlowMargin(raoResult, flowCnec);
             if (margin < worstMargin) {
                 worstMargin = margin;
                 worstCnec = Optional.of(flowCnec);
             }
         }
-
-        return worstCnec.isPresent() ? worstCnec.get().getName() + ", margin: " + worstMargin : "None";
+        final double finalWorstMargin = worstMargin;
+        return worstCnec.map(c -> c.getName() + ", margin: " + finalWorstMargin).orElse("None");
     }
 
     private static double computeFlowMargin(final RaoResult raoResult,
@@ -202,8 +202,8 @@ public class CoreValidIntradayHandler {
         return stepResult != null && stepResult.getRaoResult() != null;
     }
 
-    private Crac filterFrenchCnec(final Crac crac) {
-        final List<Cnec> nonFrCnecs = crac.getCnecs().stream().filter(cnec -> !cnec.getOperator().equals(CoreValidIntradayConstants.FRENCH_OPERATOR)).toList();
+    private Crac filterFrenchCnecs(final Crac crac) {
+        final List<Cnec> nonFrCnecs = crac.getCnecs().stream().filter(cnec -> !cnec.getOperator().equals(Country.FR.name())).toList();
         nonFrCnecs.forEach(nonFrCnec -> crac.removeCnec(nonFrCnec.getId()));
         return crac;
     }

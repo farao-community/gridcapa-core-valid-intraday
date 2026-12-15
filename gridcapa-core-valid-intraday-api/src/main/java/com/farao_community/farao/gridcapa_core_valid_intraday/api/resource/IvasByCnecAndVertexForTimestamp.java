@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-public final class IvasByCnecForTimestamp {
+public final class IvasByCnecAndVertexForTimestamp {
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
@@ -25,8 +25,8 @@ public final class IvasByCnecForTimestamp {
     private final List<IvaByCnecAndVertex> ivasByCnecAndVertex;
 
     @JsonCreator
-    public IvasByCnecForTimestamp(OffsetDateTime timestamp,
-                                  List<IvaByCnecAndVertex> ivasByCnec) {
+    public IvasByCnecAndVertexForTimestamp(OffsetDateTime timestamp,
+                                           List<IvaByCnecAndVertex> ivasByCnec) {
         this.timestamp = timestamp;
         this.ivasByCnecAndVertex = ivasByCnec;
     }
@@ -35,7 +35,7 @@ public final class IvasByCnecForTimestamp {
         return timestamp;
     }
 
-    public List<IvaByCnecAndVertex> getIvasByCnecAndVertice() {
+    public List<IvaByCnecAndVertex> getIvasByCnecAndVertex() {
         return ivasByCnecAndVertex;
     }
 }

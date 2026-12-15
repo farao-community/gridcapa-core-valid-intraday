@@ -11,7 +11,7 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvaByCnecAndVertex;
-import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecAndVertexForTimestamp;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.collections4.map.MultiKeyMap;
@@ -207,7 +207,7 @@ class IvaVolumesManagerTest {
         testMap.put(iva4.cnecId(), iva4.vertexId(), iva4.iva());
         testMap.put(iva5.cnecId(), iva5.vertexId(), iva5.iva());
         testMap.put(iva6.cnecId(), iva6.vertexId(), iva6.iva());
-        final IvasByCnecForTimestamp orderedIvasByCnec = getOrderedIvasByCnec(testMap, TEST_TIMESTAMP);
-        Assertions.assertThat(orderedIvasByCnec.getIvasByCnecAndVertice()).containsExactly(iva1, iva4, iva5, iva2, iva3, iva6);
+        final IvasByCnecAndVertexForTimestamp orderedIvasByCnec = getOrderedIvasByCnec(testMap, TEST_TIMESTAMP);
+        Assertions.assertThat(orderedIvasByCnec.getIvasByCnecAndVertex()).containsExactly(iva1, iva4, iva5, iva2, iva3, iva6);
     }
 }

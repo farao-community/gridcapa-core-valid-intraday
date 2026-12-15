@@ -78,7 +78,7 @@ public class VerticesSelector {
         orderByConstrainedValue(selectedVertexDatas, cnecRamBranchData, ponderationToQuotient(ponderationConstrained));
         return selectedVertexDatas.stream()
                 .sorted(ORDER_BY_PONDERATION)
-                // choose double to be sure there are enough, limit will be put in french corresponding CNECs
+                // multiply by two to be sure there are enough, limit will be put in french corresponding CNECs
                 .limit(parameters.getMaxSelectedVertices() * 2L)
                 .toList();
     }

@@ -7,7 +7,7 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.services;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInternalException;
-import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecForTimestamp;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.IvasByCnecAndVertexForTimestamp;
 import com.farao_community.farao.minio_adapter.starter.MinioAdapter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,12 +52,12 @@ public class FileExporter {
         this.minioAdapter = minioAdapter;
     }
 
-    public void saveIvaForTimestamp(final IvasByCnecForTimestamp totalIvas) {
+    public void saveIvaForTimestamp(final IvasByCnecAndVertexForTimestamp totalIvas) {
         try (final InputStream ivaJson = new ByteArrayInputStream(ivaToJson(totalIvas))) {
             final OffsetDateTime timestamp = totalIvas.getTimestamp();
-            final String outputPath = DateTimeFormatter.ofPattern(MINIO_DESTINATION_PATH_FORMAT).format(timestamp) + OUTPUT + MINIO_PATH_SEPARATOR + IVA_BRANCH_JSON_FILE_NAME;
+            final String outputPath = makeDestinationMinioPath(timestamp, OUTPUT) + IVA_BRANCH_JSON_FILE_NAME;
             minioAdapter.uploadOutputForTimestamp(outputPath, ivaJson, TARGET_PROCESS, IVA_RESULT, timestamp);
-        } catch (IOException e) {
+        } catch (final IOException e) {
             throw new CoreValidIntradayInternalException("Could not export IVA file", e);
         }
     }
@@ -66,7 +66,7 @@ public class FileExporter {
                                         final OffsetDateTime targetDateTime) {
         try (final InputStream xiidm = getNetworkInputStreamInXiidmFormat(network)) {
             minioAdapter.uploadArtifactForTimestamp(XIIDM + MINIO_PATH_SEPARATOR + NETWORK_FORMATTER.format(targetDateTime), xiidm, TARGET_PROCESS, "", targetDateTime);
-        } catch (IOException e) {
+        } catch (final IOException e) {
             throw new CoreValidIntradayInternalException("Could not export network XIIDM file", e);
         }
     }
@@ -77,7 +77,7 @@ public class FileExporter {
                                         final OffsetDateTime processTargetDateTime) {
         try (final InputStream is = getNetworkInputStreamInXiidmFormat(network)) {
             minioAdapter.uploadArtifactForTimestamp(networkFilePath, is, TARGET_PROCESS, fileType, processTargetDateTime);
-        } catch (IOException e) {
+        } catch (final IOException e) {
             throw new CoreValidIntradayInternalException("Error while trying to save network into artifact", e);
         }
         return minioAdapter.generatePreSignedUrl(networkFilePath);
@@ -104,7 +104,7 @@ public class FileExporter {
         final String jsonCracFileName = String.format("crac_%s.json", removeIllegalCharacter(timestamp.toString()));
         try (final OutputStream os = memDataSource.newOutputStream(jsonCracFileName, false)) {
             crac.write(JSON, os);
-        } catch (IOException e) {
+        } catch (final IOException e) {
             throw new CoreValidIntradayInternalException("Error while trying to save converted CRAC file.", e);
         }
         final String cracPath = String.format(ARTIFACTS_S_PATH, jsonCracFileName);
@@ -122,14 +122,14 @@ public class FileExporter {
 
     public String makeDestinationMinioPath(final OffsetDateTime offsetDateTime,
                                            final String fileType) {
-        return DateTimeFormatter.ofPattern(MINIO_DESTINATION_PATH_FORMAT).format(offsetDateTime)
+        return MINIO_DESTINATION_PATH_FORMAT.format(offsetDateTime)
                + fileType + MINIO_PATH_SEPARATOR;
     }
 
-    private byte[] ivaToJson(final IvasByCnecForTimestamp ivas) {
-        final ObjectMapper objectMapper = new ObjectMapper();
-        final ObjectWriter ow = objectMapper.writer().withDefaultPrettyPrinter();
+    private byte[] ivaToJson(final IvasByCnecAndVertexForTimestamp ivas) {
         try {
+            final ObjectMapper objectMapper = new ObjectMapper();
+            final ObjectWriter ow = objectMapper.writer().withDefaultPrettyPrinter();
             return ow.writeValueAsString(ivas).getBytes();
         } catch (final JsonProcessingException e) {
             throw new CoreValidIntradayInternalException("Error creating JSON from IVA CNEC data", e);
