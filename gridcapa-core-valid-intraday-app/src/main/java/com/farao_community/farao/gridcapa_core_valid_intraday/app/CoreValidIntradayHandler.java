@@ -34,7 +34,6 @@ import com.powsybl.iidm.network.Country;
 import com.powsybl.iidm.network.Network;
 import com.powsybl.openrao.commons.Unit;
 import com.powsybl.openrao.data.crac.api.Crac;
-import com.powsybl.openrao.data.crac.api.cnec.Cnec;
 import com.powsybl.openrao.data.crac.api.cnec.FlowCnec;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
@@ -50,6 +49,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
@@ -122,7 +122,7 @@ public class CoreValidIntradayHandler {
         // run parallel dichotomy on every chosen vertex
         final List<Vertex> selectedVertices = getVerticesFromSelectedVertexData(ponderatedSelection);
         // limit to vertices with defining french CNECs
-        final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefiningVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters);
+        final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefiningVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters, businessLogger);
         final List<Vertex> frenchCnecDefinedVertices = vertexToFrenchCnecs.stream().map(VertexToFrenchCnecs::vertex).toList();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
                 frenchCnecDefinedVertices,
@@ -203,8 +203,11 @@ public class CoreValidIntradayHandler {
     }
 
     private Crac filterFrenchCnecs(final Crac crac) {
-        final List<Cnec> nonFrCnecs = crac.getCnecs().stream().filter(cnec -> !cnec.getOperator().equals(Country.FR.name())).toList();
-        nonFrCnecs.forEach(nonFrCnec -> crac.removeCnec(nonFrCnec.getId()));
+        final Set<String> nonFrCnecIds = crac.getFlowCnecs().stream()
+                .filter(cnec -> !cnec.getOperator().equals(Country.FR.name()))
+                .map(FlowCnec::getId)
+                .collect(Collectors.toUnmodifiableSet());
+        crac.removeFlowCnecs(nonFrCnecIds);
         return crac;
     }
 }

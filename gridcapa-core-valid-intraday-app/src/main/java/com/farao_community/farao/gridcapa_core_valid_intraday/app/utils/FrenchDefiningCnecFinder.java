@@ -12,6 +12,7 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRam
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
 import org.yaml.snakeyaml.util.Tuple;
 
 import java.math.BigDecimal;
@@ -33,9 +34,10 @@ public final class FrenchDefiningCnecFinder {
     public static List<VertexToFrenchCnecs> getFrenchCnecsDefiningVertices(final List<Vertex> filteredVertices,
                                                                            final List<CnecRamBranchData> cnecs,
                                                                            final List<CoreHub> coreHubs,
-                                                                           final CoreValidIntradayTaskParameters taskParameters) {
+                                                                           final CoreValidIntradayTaskParameters taskParameters,
+                                                                           final Logger businessLogger) {
 
-        return filteredVertices.stream().map(vertex -> vertexToFrenchCnecs(vertex, cnecs, coreHubs, taskParameters))
+        return filteredVertices.stream().map(vertex -> vertexToFrenchCnecs(vertex, cnecs, coreHubs, taskParameters, businessLogger))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .limit(taskParameters.getMaxSelectedVertices())
@@ -45,13 +47,15 @@ public final class FrenchDefiningCnecFinder {
     private static Optional<VertexToFrenchCnecs> vertexToFrenchCnecs(final Vertex vertex,
                                                                      final List<CnecRamBranchData> cnecs,
                                                                      final List<CoreHub> coreHubs,
-                                                                     final CoreValidIntradayTaskParameters taskParameters) {
+                                                                     final CoreValidIntradayTaskParameters taskParameters,
+                                                                     final Logger businessLogger) {
 
-        final List<CnecRamBranchData> marginFilteredCnecs = filterCnecsByMarginForVertex(vertex, cnecs, coreHubs, taskParameters.getRamMargin());
+        final List<CoreHub> coreHubsWithoutHvdcs = coreHubs.stream().filter(not(CoreHub::isHvdcHub)).toList();
+        final List<CnecRamBranchData> marginFilteredCnecs = filterCnecsByMarginForVertex(vertex, cnecs, coreHubsWithoutHvdcs, taskParameters.getRamMargin());
         final List<CnecRamBranchData> frenchNonLimitedCnecs = getFrenchNonLimitingCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> nonFrenchLimitingCnecs = getNonFrenchLimitingCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> frenchCorrespondingCnecs = nonFrenchLimitingCnecs.stream()
-                .map(nonFrenchCnec -> getVertexCorrepondingFrenchCnec(nonFrenchCnec, frenchNonLimitedCnecs, coreHubs, taskParameters.getMergeAngle()))
+                .map(nonFrenchCnec -> getVertexCorrepondingFrenchCnec(nonFrenchCnec, frenchNonLimitedCnecs, coreHubsWithoutHvdcs, taskParameters.getMergeAngle(), businessLogger))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .toList();
@@ -61,41 +65,54 @@ public final class FrenchDefiningCnecFinder {
     private static Optional<CnecRamBranchData> getVertexCorrepondingFrenchCnec(final CnecRamBranchData nonFrenchCnec,
                                                                                final List<CnecRamBranchData> frenchNonlimitedCnecs,
                                                                                final List<CoreHub> coreHubs,
-                                                                               final int mergeAngle) {
-        return frenchNonlimitedCnecs.stream().map(frCnec -> computeAngleBetweenCnecs(nonFrenchCnec, frCnec, coreHubs))
-                .filter(t -> t._1().compareTo(BigDecimal.valueOf(mergeAngle)) < 0)
+                                                                               final int mergeAngle,
+                                                                               final Logger businessLogger) {
+        return frenchNonlimitedCnecs.stream().map(frCnec -> computeAngleCosinusBetweenCnecs(nonFrenchCnec, frCnec, coreHubs, businessLogger))
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .filter(t -> t._1().compareTo(BigDecimal.valueOf(0.5)) >= 0)
                 .max(comparing(Tuple::_1))
                 .map(Tuple::_2);
 
     }
 
-    private static Tuple<BigDecimal, CnecRamBranchData> computeAngleBetweenCnecs(final CnecRamBranchData nonFrenchCnec,
-                                                                                 final CnecRamBranchData frCnec,
-                                                                                 final List<CoreHub> coreHubs) {
+    private static Optional<Tuple<BigDecimal, CnecRamBranchData>> computeAngleCosinusBetweenCnecs(final CnecRamBranchData nonFrenchCnec,
+                                                                                                  final CnecRamBranchData frCnec,
+                                                                                                  final List<CoreHub> coreHubs,
+                                                                                                  final Logger businessLogger) {
         final BigDecimal angle = coreHubs.stream()
-                .filter(not(CoreHub::isHvdcHub))
                 .map(CoreHub::clusterVerticeCode)
-                .map(code -> getMultiplied(nonFrenchCnec, frCnec, code))
+                .map(code -> computeScalarProduct(nonFrenchCnec, frCnec, code))
                 .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("CNECs %S and %S are missing required coordinates for angle computation", frCnec.branchId(), nonFrenchCnec.branchId())));
 
         final BigDecimal frCnecNorm = computeNorm(nonFrenchCnec, coreHubs);
         final BigDecimal nonFrCnecNorm = computeNorm(frCnec, coreHubs);
-        return new Tuple<>(angle.multiply(frCnecNorm).multiply(nonFrCnecNorm), frCnec);
+        if (isZero(frCnecNorm) || isZero(nonFrCnecNorm)) {
+            return Optional.empty();
+        }
+        final BigDecimal cosinus = angle.divide(frCnecNorm, HALF_EVEN).divide(nonFrCnecNorm, HALF_EVEN);
+        businessLogger.info("[COSINUS ANGLE] non french CNEC id: {}, french CNEC id: {}, cos value: {}", nonFrenchCnec.branchId(), frCnec.branchId(), cosinus);
+        return Optional.of(new Tuple<>(cosinus, frCnec));
     }
 
-    private static @NotNull BigDecimal getMultiplied(final CnecRamBranchData nonFrenchCnec,
-                                                   final CnecRamBranchData frCnec,
-                                                   final String code) {
+    private static boolean isZero(BigDecimal norm) {
+        return BigDecimal.ZERO.compareTo(norm) == 0;
+    }
+
+    private static @NotNull BigDecimal computeScalarProduct(final CnecRamBranchData nonFrenchCnec,
+                                                            final CnecRamBranchData frCnec,
+                                                            final String code) {
         return nonFrenchCnec.getPtdfValues().get(code).multiply(frCnec.getPtdfValues().get(code));
     }
 
     private static BigDecimal computeNorm(final CnecRamBranchData cnec,
                                           final List<CoreHub> coreHubs) {
-        final BigDecimal norm = coreHubs.stream().map(CoreHub::clusterVerticeCode)
+        final BigDecimal norm = coreHubs.stream()
+                .map(CoreHub::clusterVerticeCode)
                 .map(code -> cnec.getPtdfValues().get(code))
                 .map(ptdfVal -> ptdfVal.multiply(ptdfVal))
                 .reduce(BigDecimal::add).orElseThrow(() -> new IllegalStateException(String.format("Cannot compute norm of CNEC: %S", cnec.branchId())));
-        return norm.sqrt(MathContext.DECIMAL32);
+        return norm.sqrt(MathContext.DECIMAL128);
     }
 
     private static List<CnecRamBranchData> getNonFrenchLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
@@ -103,7 +120,7 @@ public final class FrenchDefiningCnecFinder {
     }
 
     private static List<CnecRamBranchData> getFrenchNonLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
-        return marginFilteredCnecs.stream().filter(not(CnecRamBranchData::isPresolved).and(CnecRamBranchData::isFrench)).toList();
+        return marginFilteredCnecs.stream().filter(CnecRamBranchData::isFrench).toList();
     }
 
     private static List<CnecRamBranchData> filterCnecsByMarginForVertex(final Vertex vertex,
@@ -119,6 +136,6 @@ public final class FrenchDefiningCnecFinder {
                                         final List<CoreHub> coreHubs) {
 
         final BigDecimal cnecVerticeProduct = computeCnecVertexProduct(vertex, cnec, coreHubs);
-        return cnec.ram() - cnecVerticeProduct.setScale(0, HALF_EVEN).intValue();
+        return cnecVerticeProduct.subtract(BigDecimal.valueOf(cnec.ram())).setScale(0, HALF_EVEN).intValue();
     }
 }
