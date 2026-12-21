@@ -45,7 +45,7 @@ public class CoreValidIntradayTaskParameters {
     private int ponderationAngle;
     private int ponderationConstrained;
     private int ramMargin;
-    private int mergeAngle;
+    private double mergeAngle;
     private int frenchCnecCountLimit;
     private boolean shouldCalculate;
 
@@ -63,7 +63,7 @@ public class CoreValidIntradayTaskParameters {
                 case PONDERATION_ANGLE -> ponderationAngle = validateIsPositiveIntegerAndGet(parameter, errors);
                 case PONDERATION_CONSTRAINED -> ponderationConstrained = validateIsPositiveIntegerAndGet(parameter, errors);
                 case RAM_MARGIN -> ramMargin = validateIsPositiveIntegerAndGet(parameter, errors);
-                case MERGE_ANGLE -> mergeAngle = validateIsPositiveIntegerAndGet(parameter, errors);
+                case MERGE_ANGLE -> mergeAngle = validateIsDoubleAndGet(parameter, errors);
                 case FR_CNEC_COUNT_LIMIT -> frenchCnecCountLimit = validateIsPositiveIntegerAndGet(parameter, errors);
                 case IS_CALCULATE_DELTA_NP_HUB -> shouldCalculate = validateIsBooleanAndGet(parameter, errors);
                 default -> LOGGER.warn("Unknown parameter {} (value: {}) will be ignored", parameter.getId(), parameter.getValue());
@@ -108,6 +108,20 @@ public class CoreValidIntradayTaskParameters {
         }
     }
 
+    private double validateIsDoubleAndGet(final TaskParameterDto parameter, final List<String> errors) {
+        if ("DOUBLE".equals(parameter.getParameterType())) {
+            final String value = parameter.getValue() != null ? parameter.getValue() : parameter.getDefaultValue();
+            try {
+                return Double.parseDouble(value);
+            } catch (NullPointerException | NumberFormatException e) {
+                errors.add(String.format("Parameter %s could not be parsed as double (value: %s)", parameter.getId(), value));
+            }
+        } else {
+            errors.add(String.format("Parameter %s was expected to be of type DOUBLE, got %s", parameter.getId(), parameter.getParameterType()));
+        }
+        return 0; // default return value, won't be used as this return can be reached only in case of validation error
+    }
+
     public int getMaxSelectedVertices() {
         return maxSelectedVertices;
     }
@@ -148,7 +162,7 @@ public class CoreValidIntradayTaskParameters {
         return ramMargin;
     }
 
-    public int getMergeAngle() {
+    public double getMergeAngle() {
         return mergeAngle;
     }
 

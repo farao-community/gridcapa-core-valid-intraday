@@ -50,7 +50,7 @@ public final class TestUtils {
                 new TaskParameterDto("PONDERATION_ANGLE", "INT", "33", "1515"),
                 new TaskParameterDto("PONDERATION_CONSTRAINED", "INT", "34", "1515"),
                 new TaskParameterDto("RAM_MARGIN", "INT", "15", "213"),
-                new TaskParameterDto("MERGE_ANGLE", "INT", "1", "23"),
+                new TaskParameterDto("MERGE_ANGLE", "DOUBLE", "0.5", "0.9"),
                 new TaskParameterDto("FR_CNEC_COUNT_LIMIT", "INT", "7", "14"),
                 new TaskParameterDto("IS_CALCULATE_DELTA_NP_HUB", "BOOLEAN", "true", "false")
         );

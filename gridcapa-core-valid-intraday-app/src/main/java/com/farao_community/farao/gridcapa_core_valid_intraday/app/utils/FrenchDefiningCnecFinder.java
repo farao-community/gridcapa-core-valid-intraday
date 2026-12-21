@@ -65,7 +65,7 @@ public final class FrenchDefiningCnecFinder {
     private static Optional<CnecRamBranchData> getVertexCorrepondingFrenchCnec(final CnecRamBranchData nonFrenchCnec,
                                                                                final List<CnecRamBranchData> frenchNonlimitedCnecs,
                                                                                final List<CoreHub> coreHubs,
-                                                                               final int mergeAngle,
+                                                                               final double mergeAngle,
                                                                                final Logger businessLogger) {
         return frenchNonlimitedCnecs.stream().map(frCnec -> computeAngleCosinusBetweenCnecs(nonFrenchCnec, frCnec, coreHubs, businessLogger))
                 .filter(Optional::isPresent)
