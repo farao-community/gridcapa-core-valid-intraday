@@ -31,7 +31,7 @@ class FrenchDefiningCnecFinderTest {
                                                                                                                 Mockito.mock(Logger.class));
         Assertions.assertThat(vertexToFrenchCnecs).hasSize(2);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().vertex().vertexId()).isEqualTo(1);
-        Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs()).hasSize(2);
+        Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs()).hasSize(1);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs().getFirst().branchId()).isEqualTo("id2");
     }
 }

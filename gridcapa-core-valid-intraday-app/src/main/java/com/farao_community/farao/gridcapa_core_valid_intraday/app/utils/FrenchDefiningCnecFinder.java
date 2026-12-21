@@ -136,6 +136,6 @@ public final class FrenchDefiningCnecFinder {
                                         final List<CoreHub> coreHubs) {
 
         final BigDecimal cnecVerticeProduct = computeCnecVertexProduct(vertex, cnec, coreHubs);
-        return cnecVerticeProduct.subtract(BigDecimal.valueOf(cnec.ram())).setScale(0, HALF_EVEN).intValue();
+        return BigDecimal.valueOf(cnec.ram()).subtract(cnecVerticeProduct).setScale(0, HALF_EVEN).intValue();
     }
 }
