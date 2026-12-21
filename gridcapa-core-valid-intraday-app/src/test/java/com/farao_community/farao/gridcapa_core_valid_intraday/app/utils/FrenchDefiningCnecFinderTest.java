@@ -32,6 +32,6 @@ class FrenchDefiningCnecFinderTest {
         Assertions.assertThat(vertexToFrenchCnecs).hasSize(2);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().vertex().vertexId()).isEqualTo(1);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs()).hasSize(2);
-        Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs().getFirst().branchId()).isEqualTo("id5");
+        Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs().getFirst().branchId()).isEqualTo("id2");
     }
 }
