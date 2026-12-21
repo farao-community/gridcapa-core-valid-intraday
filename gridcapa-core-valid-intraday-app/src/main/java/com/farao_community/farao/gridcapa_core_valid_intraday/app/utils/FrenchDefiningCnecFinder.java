@@ -70,7 +70,7 @@ public final class FrenchDefiningCnecFinder {
         return frenchNonlimitedCnecs.stream().map(frCnec -> computeAngleCosinusBetweenCnecs(nonFrenchCnec, frCnec, coreHubs, businessLogger))
                 .filter(Optional::isPresent)
                 .map(Optional::get)
-                .filter(t -> t._1().compareTo(BigDecimal.valueOf(0.5)) >= 0)
+                .filter(t -> t._1().compareTo(BigDecimal.valueOf(mergeAngle)) >= 0)
                 .max(comparing(Tuple::_1))
                 .map(Tuple::_2);
 
