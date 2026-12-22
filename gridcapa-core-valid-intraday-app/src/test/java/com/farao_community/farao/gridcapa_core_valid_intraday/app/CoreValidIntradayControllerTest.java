@@ -63,7 +63,7 @@ class CoreValidIntradayControllerTest {
         final int minRam = 3;
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, 1, rdCt, minRam);
         when(ciaParameterService.getParameters()).thenReturn(Optional.empty());
-        when(ciaParameterService.upsertParameters(any())).thenReturn(ciaParameterDto);
+        when(ciaParameterService.saveOrUpdateParameters(any())).thenReturn(ciaParameterDto);
         final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         final CiaParameterDto body = ciaParameters.getBody();
@@ -81,7 +81,7 @@ class CoreValidIntradayControllerTest {
         final int minRam = 3;
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, 1, rdCt, minRam);
         when(ciaParameterService.getParameters()).thenReturn(Optional.of(ciaParameterDto));
-        when(ciaParameterService.upsertParameters(any())).thenReturn(ciaParameterDto);
+        when(ciaParameterService.saveOrUpdateParameters(any())).thenReturn(ciaParameterDto);
         final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.OK);
         final CiaParameterDto body = ciaParameters.getBody();
@@ -99,7 +99,7 @@ class CoreValidIntradayControllerTest {
         final int minRam = 3;
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, 1, rdCt, minRam);
         when(ciaParameterService.getParameters()).thenReturn(Optional.of(ciaParameterDto));
-        when(ciaParameterService.upsertParameters(any())).thenThrow(new CoreValidIntradayInvalidDataException("test"));
+        when(ciaParameterService.saveOrUpdateParameters(any())).thenThrow(new CoreValidIntradayInvalidDataException("test"));
         final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         final CiaParameterDto body = ciaParameters.getBody();

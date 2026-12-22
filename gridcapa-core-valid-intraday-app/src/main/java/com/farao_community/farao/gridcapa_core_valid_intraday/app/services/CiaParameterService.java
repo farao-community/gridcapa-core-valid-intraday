@@ -26,7 +26,7 @@ public class CiaParameterService {
         return getParameterFromDataBase().map(this::buildDto);
     }
 
-    public CiaParameterDto upsertParameters(CiaParameterDto dto) {
+    public CiaParameterDto saveOrUpdateParameters(CiaParameterDto dto) {
         final Optional<CiaParameter> parameterInternal = getParameterFromDataBase();
         final CiaParameter ciaParameter = parameterInternal.orElseGet(CiaParameter::new);
         ciaParameter.setTimestamp(dto.getStartDate());

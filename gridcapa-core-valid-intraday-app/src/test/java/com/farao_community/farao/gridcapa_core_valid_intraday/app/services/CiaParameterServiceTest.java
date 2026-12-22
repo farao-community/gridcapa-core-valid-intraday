@@ -59,7 +59,7 @@ class CiaParameterServiceTest {
     }
 
     @Test
-    void upsertParameters() {
+    void saveOrUpdateParameters() {
         final int constraintLevel = 2;
         final int rdCt = 4000;
         final int minRam = 20;
@@ -72,7 +72,7 @@ class CiaParameterServiceTest {
         ciaParameter.setMinRam(ciaParameterDto.getMinRam());
         when(ciaParameterRepository.findAll()).thenReturn(List.of());
         when(ciaParameterRepository.saveAndFlush(any())).thenReturn(ciaParameter);
-        final CiaParameterDto parameter = ciaParameterService.upsertParameters(ciaParameterDto);
+        final CiaParameterDto parameter = ciaParameterService.saveOrUpdateParameters(ciaParameterDto);
         assertThat(parameter.getStartDate()).isEqualTo(ciaParameterDto.getStartDate());
         assertThat(parameter.getMinRam()).isEqualTo(ciaParameterDto.getMinRam());
         assertThat(parameter.getRdCt()).isEqualTo(ciaParameterDto.getRdCt());
