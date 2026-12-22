@@ -68,6 +68,7 @@
         <opencsv.version>5.6</opencsv.version>
         <liquibase.version>4.28.0</liquibase.version>
         <postgres.jdbc.version>42.7.11</postgres.jdbc.version>
+        <springdoc.openapi.version>2.8.17</springdoc.openapi.version>
         <!-- BUSINESS DEPENDENCIES -->
         <farao.dependencies.version>1.52.0</farao.dependencies.version>
         <gridcapa.rao.runner.starter.version>1.47.0</gridcapa.rao.runner.starter.version>
@@ -141,6 +142,11 @@
                 <groupId>org.liquibase</groupId>
                 <artifactId>liquibase-core</artifactId>
                 <version>${liquibase.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.openapi.version}</version>
             </dependency>
             <!-- RUNTIME DEPENDENCIES -->
             <dependency>
