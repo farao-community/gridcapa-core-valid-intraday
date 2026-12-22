@@ -57,14 +57,14 @@ class CoreValidIntradayControllerTest {
     }
 
     @Test
-    void testUpsertCiaParametersCreated() {
+    void testSaveOrUpdateCiaParametersCreated() {
         final int rdCt = 2;
         final OffsetDateTime now = OffsetDateTime.now();
         final int minRam = 3;
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, 1, rdCt, minRam);
         when(ciaParameterService.getParameters()).thenReturn(Optional.empty());
         when(ciaParameterService.saveOrUpdateParameters(any())).thenReturn(ciaParameterDto);
-        final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
+        final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.saveOrUpdateCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
@@ -75,14 +75,14 @@ class CoreValidIntradayControllerTest {
     }
 
     @Test
-    void testUpsertCiaParametersOk() {
+    void testSaveOrUpdateCiaParametersOk() {
         final int rdCt = 2;
         final OffsetDateTime now = OffsetDateTime.now();
         final int minRam = 3;
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, 1, rdCt, minRam);
         when(ciaParameterService.getParameters()).thenReturn(Optional.of(ciaParameterDto));
         when(ciaParameterService.saveOrUpdateParameters(any())).thenReturn(ciaParameterDto);
-        final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
+        final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.saveOrUpdateCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.OK);
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
@@ -93,14 +93,14 @@ class CoreValidIntradayControllerTest {
     }
 
     @Test
-    void testUpsertCiaParametersKo() {
+    void testSaveOrUpdateCiaParametersKo() {
         final int rdCt = 2;
         final OffsetDateTime now = OffsetDateTime.now();
         final int minRam = 3;
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, 1, rdCt, minRam);
         when(ciaParameterService.getParameters()).thenReturn(Optional.of(ciaParameterDto));
         when(ciaParameterService.saveOrUpdateParameters(any())).thenThrow(new CoreValidIntradayInvalidDataException("test"));
-        final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
+        final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.saveOrUpdateCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNull();

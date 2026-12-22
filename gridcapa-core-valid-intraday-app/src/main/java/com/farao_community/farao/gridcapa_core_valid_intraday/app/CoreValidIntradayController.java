@@ -41,11 +41,11 @@ public class CoreValidIntradayController {
         @ApiResponse(responseCode = "201", description = "The CIA parameter values have been created successfully"),
         @ApiResponse(responseCode = "400", description = "Invalid CIA parameter values.")
     })
-    public ResponseEntity<CiaParameterDto> upsertCiaParameters(@RequestBody final CiaParameterDto ciaParameterDto) {
+    public ResponseEntity<CiaParameterDto> saveOrUpdateCiaParameters(@RequestBody final CiaParameterDto ciaParameterDto) {
         try {
             final Optional<CiaParameterDto> existingParameters = ciaParameterService.getParameters();
             final CiaParameterDto upsertParameters = ciaParameterService.saveOrUpdateParameters(ciaParameterDto);
-            return existingParameters.isPresent() ? ResponseEntity.ok().body(upsertParameters) : ResponseEntity.status(HttpStatus.CREATED).body(upsertParameters);
+            return ResponseEntity.status(existingParameters.isPresent() ? HttpStatus.OK : HttpStatus.CREATED).body(upsertParameters);
         } catch (CoreValidIntradayInvalidDataException e) {
             return ResponseEntity.badRequest().build();
         }
