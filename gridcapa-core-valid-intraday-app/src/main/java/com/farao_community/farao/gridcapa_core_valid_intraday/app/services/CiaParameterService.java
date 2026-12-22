@@ -23,11 +23,11 @@ public class CiaParameterService {
     }
 
     public Optional<CiaParameterDto> getParameters() {
-        return getParameterInternal().map(this::buildDto);
+        return getParameterFromDataBase().map(this::buildDto);
     }
 
     public CiaParameterDto upsertParameters(CiaParameterDto dto) {
-        final Optional<CiaParameter> parameterInternal = getParameterInternal();
+        final Optional<CiaParameter> parameterInternal = getParameterFromDataBase();
         final CiaParameter ciaParameter = parameterInternal.orElseGet(CiaParameter::new);
         ciaParameter.setTimestamp(dto.getStartDate());
         ciaParameter.setMinRam(dto.getMinRam());
@@ -37,7 +37,7 @@ public class CiaParameterService {
         return buildDto(ciaParameterSaved);
     }
 
-    private Optional<CiaParameter> getParameterInternal() {
+    private Optional<CiaParameter> getParameterFromDataBase() {
         return ciaParameterRepository.findAll().stream().findFirst();
     }
 
