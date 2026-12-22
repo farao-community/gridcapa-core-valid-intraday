@@ -20,7 +20,7 @@ import java.time.OffsetDateTime;
 public class CiaParameterDto {
 
     @JsonCreator
-    public CiaParameterDto(final @JsonProperty("valid-from-date") OffsetDateTime startDate, final @JsonProperty("constraintLevel") int constraintLevel, final @JsonProperty("RD/CT") int rdCt, final @JsonProperty("minRam") int minRam) {
+    public CiaParameterDto(final @JsonProperty("valid-from-date") OffsetDateTime startDate, final @JsonProperty("constraint-level") int constraintLevel, final @JsonProperty("rd-ct") int rdCt, final @JsonProperty("min-ram") int minRam) {
         this.startDate = startDate;
         this.constraintLevel = NetworkConstraintLevel.getByLevel(constraintLevel);
         this.rdCt = rdCt;
