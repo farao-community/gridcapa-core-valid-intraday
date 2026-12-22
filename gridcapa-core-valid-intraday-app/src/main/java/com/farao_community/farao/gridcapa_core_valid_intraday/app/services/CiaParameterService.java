@@ -29,10 +29,10 @@ public class CiaParameterService {
     public CiaParameterDto upsertParameters(CiaParameterDto dto) {
         final Optional<CiaParameter> parameterInternal = getParameterInternal();
         final CiaParameter ciaParameter = parameterInternal.orElseGet(CiaParameter::new);
-        ciaParameter.setTimestamp(dto.getTimestamp());
+        ciaParameter.setTimestamp(dto.getStartDate());
         ciaParameter.setMinRam(dto.getMinRam());
-        ciaParameter.setRedispatchCounterTrading(dto.getRedispatchCounterTrading());
-        ciaParameter.setNetworkConstraintLevel(dto.getNetworkConstraintLevel());
+        ciaParameter.setRedispatchCounterTrading(dto.getRdCt());
+        ciaParameter.setNetworkConstraintLevel(dto.getConstraintLevel());
         final CiaParameter ciaParameterSaved = ciaParameterRepository.saveAndFlush(ciaParameter);
         return buildDto(ciaParameterSaved);
     }

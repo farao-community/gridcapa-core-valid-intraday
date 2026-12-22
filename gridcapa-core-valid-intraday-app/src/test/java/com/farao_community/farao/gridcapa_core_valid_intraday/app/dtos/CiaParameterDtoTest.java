@@ -27,9 +27,9 @@ class CiaParameterDtoTest {
         CiaParameterDto ciaParameterDto = new CiaParameterDto(dateTime, constraintLevel, rdCt, minRam);
 
         assertThat(ciaParameterDto).isNotNull();
-        assertThat(ciaParameterDto.getTimestamp()).isEqualTo(dateTime);
-        assertThat(ciaParameterDto.getNetworkConstraintLevel()).isEqualTo(NetworkConstraintLevel.FIVE);
-        assertThat(ciaParameterDto.getRedispatchCounterTrading()).isEqualTo(rdCt);
+        assertThat(ciaParameterDto.getStartDate()).isEqualTo(dateTime);
+        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.FIVE);
+        assertThat(ciaParameterDto.getRdCt()).isEqualTo(rdCt);
         assertThat(ciaParameterDto.getMinRam()).isEqualTo(minRam);
     }
 
@@ -42,21 +42,21 @@ class CiaParameterDtoTest {
         CiaParameterDto ciaParameterDto = new CiaParameterDto(dateTime, 1, zero, zero);
 
         assertThat(ciaParameterDto).isNotNull();
-        assertThat(ciaParameterDto.getTimestamp()).isEqualTo(dateTime);
-        assertThat(ciaParameterDto.getNetworkConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
-        assertThat(ciaParameterDto.getRedispatchCounterTrading()).isEqualTo(zero);
+        assertThat(ciaParameterDto.getStartDate()).isEqualTo(dateTime);
+        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(ciaParameterDto.getRdCt()).isEqualTo(zero);
         assertThat(ciaParameterDto.getMinRam()).isEqualTo(zero);
         //setters
         final OffsetDateTime dateTime2 = OffsetDateTime.now();
         final NetworkConstraintLevel ncl = NetworkConstraintLevel.EIGHT;
-        ciaParameterDto.setTimestamp(dateTime2);
-        ciaParameterDto.setNetworkConstraintLevel(ncl);
-        ciaParameterDto.setRedispatchCounterTrading(rdCt);
+        ciaParameterDto.setStartDate(dateTime2);
+        ciaParameterDto.setConstraintLevel(ncl);
+        ciaParameterDto.setRdCt(rdCt);
         ciaParameterDto.setMinRam(minRam);
 
-        assertThat(ciaParameterDto.getTimestamp()).isEqualTo(dateTime2);
-        assertThat(ciaParameterDto.getNetworkConstraintLevel()).isEqualTo(ncl);
-        assertThat(ciaParameterDto.getRedispatchCounterTrading()).isEqualTo(rdCt);
+        assertThat(ciaParameterDto.getStartDate()).isEqualTo(dateTime2);
+        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(ncl);
+        assertThat(ciaParameterDto.getRdCt()).isEqualTo(rdCt);
         assertThat(ciaParameterDto.getMinRam()).isEqualTo(minRam);
 
     }

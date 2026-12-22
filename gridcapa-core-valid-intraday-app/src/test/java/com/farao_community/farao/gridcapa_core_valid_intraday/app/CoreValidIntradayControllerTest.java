@@ -50,9 +50,9 @@ class CoreValidIntradayControllerTest {
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.OK);
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
-        assertThat(body.getTimestamp()).isEqualTo(now);
-        assertThat(body.getNetworkConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
-        assertThat(body.getRedispatchCounterTrading()).isEqualTo(rdCt);
+        assertThat(body.getStartDate()).isEqualTo(now);
+        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(body.getRdCt()).isEqualTo(rdCt);
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
 
@@ -68,9 +68,9 @@ class CoreValidIntradayControllerTest {
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
-        assertThat(body.getTimestamp()).isEqualTo(now);
-        assertThat(body.getNetworkConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
-        assertThat(body.getRedispatchCounterTrading()).isEqualTo(rdCt);
+        assertThat(body.getStartDate()).isEqualTo(now);
+        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(body.getRdCt()).isEqualTo(rdCt);
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
 
@@ -86,9 +86,9 @@ class CoreValidIntradayControllerTest {
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.OK);
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
-        assertThat(body.getTimestamp()).isEqualTo(now);
-        assertThat(body.getNetworkConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
-        assertThat(body.getRedispatchCounterTrading()).isEqualTo(rdCt);
+        assertThat(body.getStartDate()).isEqualTo(now);
+        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(body.getRdCt()).isEqualTo(rdCt);
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
 

@@ -54,8 +54,8 @@ class CiaParameterServiceTest {
         assertThat(parameters).isPresent();
         final CiaParameterDto actual = parameters.get();
         assertThat(actual.getMinRam()).isEqualTo(minRam);
-        assertThat(actual.getRedispatchCounterTrading()).isEqualTo(rdCt);
-        assertThat(actual.getNetworkConstraintLevel()).isEqualTo(four);
+        assertThat(actual.getRdCt()).isEqualTo(rdCt);
+        assertThat(actual.getConstraintLevel()).isEqualTo(four);
     }
 
     @Test
@@ -66,17 +66,17 @@ class CiaParameterServiceTest {
         final OffsetDateTime now = OffsetDateTime.now();
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, constraintLevel, rdCt, minRam);
         final CiaParameter ciaParameter = new CiaParameter();
-        ciaParameter.setTimestamp(ciaParameterDto.getTimestamp());
-        ciaParameter.setNetworkConstraintLevel(ciaParameterDto.getNetworkConstraintLevel());
-        ciaParameter.setRedispatchCounterTrading(ciaParameterDto.getRedispatchCounterTrading());
+        ciaParameter.setTimestamp(ciaParameterDto.getStartDate());
+        ciaParameter.setNetworkConstraintLevel(ciaParameterDto.getConstraintLevel());
+        ciaParameter.setRedispatchCounterTrading(ciaParameterDto.getRdCt());
         ciaParameter.setMinRam(ciaParameterDto.getMinRam());
         when(ciaParameterRepository.findAll()).thenReturn(List.of());
         when(ciaParameterRepository.saveAndFlush(any())).thenReturn(ciaParameter);
         final CiaParameterDto parameter = ciaParameterService.upsertParameters(ciaParameterDto);
-        assertThat(parameter.getTimestamp()).isEqualTo(ciaParameterDto.getTimestamp());
+        assertThat(parameter.getStartDate()).isEqualTo(ciaParameterDto.getStartDate());
         assertThat(parameter.getMinRam()).isEqualTo(ciaParameterDto.getMinRam());
-        assertThat(parameter.getRedispatchCounterTrading()).isEqualTo(ciaParameterDto.getRedispatchCounterTrading());
-        assertThat(parameter.getNetworkConstraintLevel()).isEqualTo(ciaParameterDto.getNetworkConstraintLevel());
+        assertThat(parameter.getRdCt()).isEqualTo(ciaParameterDto.getRdCt());
+        assertThat(parameter.getConstraintLevel()).isEqualTo(ciaParameterDto.getConstraintLevel());
 
     }
 }

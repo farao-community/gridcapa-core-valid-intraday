@@ -20,46 +20,46 @@ import java.time.OffsetDateTime;
 public class CiaParameterDto {
 
     @JsonCreator
-    public CiaParameterDto(final @JsonProperty("valid-from-date") OffsetDateTime timestamp, final @JsonProperty("constraintLevel") int constraintLevel, final @JsonProperty("RD/CT") int rdCt, final @JsonProperty("minRam") int minRam) {
-        this.timestamp = timestamp;
-        this.networkConstraintLevel = NetworkConstraintLevel.getByLevel(constraintLevel);
-        this.redispatchCounterTrading = rdCt;
+    public CiaParameterDto(final @JsonProperty("valid-from-date") OffsetDateTime startDate, final @JsonProperty("constraintLevel") int constraintLevel, final @JsonProperty("RD/CT") int rdCt, final @JsonProperty("minRam") int minRam) {
+        this.startDate = startDate;
+        this.constraintLevel = NetworkConstraintLevel.getByLevel(constraintLevel);
+        this.rdCt = rdCt;
         this.minRam = minRam;
     }
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
     @JsonDeserialize(using = OffsetDateTimeDeserializer.class)
-    private OffsetDateTime timestamp;
+    private OffsetDateTime startDate;
 
-    private NetworkConstraintLevel networkConstraintLevel;
+    private NetworkConstraintLevel constraintLevel;
 
-    private int redispatchCounterTrading;
+    private int rdCt;
 
     private int minRam;
 
-    public OffsetDateTime getTimestamp() {
-        return timestamp;
+    public OffsetDateTime getStartDate() {
+        return startDate;
     }
 
-    public void setTimestamp(final OffsetDateTime timestamp) {
-        this.timestamp = timestamp;
+    public void setStartDate(final OffsetDateTime startDate) {
+        this.startDate = startDate;
     }
 
-    public NetworkConstraintLevel getNetworkConstraintLevel() {
-        return networkConstraintLevel;
+    public NetworkConstraintLevel getConstraintLevel() {
+        return constraintLevel;
     }
 
-    public void setNetworkConstraintLevel(final NetworkConstraintLevel networkConstraintLevel) {
-        this.networkConstraintLevel = networkConstraintLevel;
+    public void setConstraintLevel(final NetworkConstraintLevel constraintLevel) {
+        this.constraintLevel = constraintLevel;
     }
 
-    public int getRedispatchCounterTrading() {
-        return redispatchCounterTrading;
+    public int getRdCt() {
+        return rdCt;
     }
 
-    public void setRedispatchCounterTrading(final int redispatchCounterTrading) {
-        this.redispatchCounterTrading = redispatchCounterTrading;
+    public void setRdCt(final int rdCt) {
+        this.rdCt = rdCt;
     }
 
     public int getMinRam() {
