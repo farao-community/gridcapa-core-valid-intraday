@@ -37,9 +37,9 @@ public class CoreValidIntradayController {
     @PutMapping(value = "/cia-parameters/", consumes = JSON_API_MIME_TYPE)
     @Operation(summary = "Update or insert the current cia parameter values from given json")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "The cia parameter values have been updated successfully"),
-            @ApiResponse(responseCode = "201", description = "The cia parameter values have been created successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid cia parameter values.")
+        @ApiResponse(responseCode = "200", description = "The cia parameter values have been updated successfully"),
+        @ApiResponse(responseCode = "201", description = "The cia parameter values have been created successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid cia parameter values.")
     })
     public ResponseEntity<CiaParameterDto> upsertCiaParameters(@RequestBody final CiaParameterDto ciaParameterDto) {
         try {
@@ -58,8 +58,8 @@ public class CoreValidIntradayController {
     @GetMapping(value = "/cia-parameters/", produces = JSON_API_MIME_TYPE)
     @Operation(summary = "Get the current cia parameter values in json")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "The current cia parameter values have been returned successfully"),
-            @ApiResponse(responseCode = "204", description = "The current cia parameter values are not available")
+        @ApiResponse(responseCode = "200", description = "The current cia parameter values have been returned successfully"),
+        @ApiResponse(responseCode = "204", description = "The current cia parameter values are not available")
     })
     public ResponseEntity<CiaParameterDto> getCiaParameters() {
         final Optional<CiaParameterDto> parameters = ciaParameterService.getParameters();

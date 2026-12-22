@@ -65,7 +65,7 @@ class CiaParameterDtoTest {
     void testConstructorThrows() {
         final OffsetDateTime dateTime = OffsetDateTime.now();
         final int zero = 0;
-        Assertions.assertThatExceptionOfType(CoreValidIntradayInvalidDataException.class).isThrownBy(() ->new CiaParameterDto(dateTime, zero, zero, zero)).withMessage("Value {0} is not a network constraint level value (1-10)");
+        Assertions.assertThatExceptionOfType(CoreValidIntradayInvalidDataException.class).isThrownBy(() -> new CiaParameterDto(dateTime, zero, zero, zero)).withMessage("Value {0} is not a network constraint level value (1-10)");
     }
 
 }

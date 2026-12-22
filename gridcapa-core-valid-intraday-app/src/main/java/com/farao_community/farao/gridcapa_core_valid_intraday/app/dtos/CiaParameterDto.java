@@ -27,7 +27,6 @@ public class CiaParameterDto {
         this.minRam = minRam;
     }
 
-
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
     @JsonDeserialize(using = OffsetDateTimeDeserializer.class)

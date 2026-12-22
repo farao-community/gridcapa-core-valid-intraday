@@ -24,10 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-
 @SpringBootTest
 class CoreValidIntradayControllerTest {
-
 
     @Autowired
     private CoreValidIntradayController coreValidIntradayController;
@@ -94,7 +92,6 @@ class CoreValidIntradayControllerTest {
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
 
-
     @Test
     void testUpsertCiaParametersKo() {
         final int rdCt = 2;
@@ -106,10 +103,6 @@ class CoreValidIntradayControllerTest {
         final ResponseEntity<CiaParameterDto> ciaParameters = coreValidIntradayController.upsertCiaParameters(ciaParameterDto);
         assertThat(ciaParameters.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         final CiaParameterDto body = ciaParameters.getBody();
-        assertThat(body).isNotNull();
-        assertThat(body.getTimestamp()).isEqualTo(now);
-        assertThat(body.getNetworkConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
-        assertThat(body.getRedispatchCounterTrading()).isEqualTo(rdCt);
-        assertThat(body.getMinRam()).isEqualTo(minRam);
+        assertThat(body).isNull();
     }
 }

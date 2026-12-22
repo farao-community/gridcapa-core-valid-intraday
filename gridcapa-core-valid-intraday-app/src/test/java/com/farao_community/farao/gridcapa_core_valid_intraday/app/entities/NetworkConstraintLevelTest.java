@@ -41,7 +41,6 @@ class NetworkConstraintLevelTest {
         assertThat(NetworkConstraintLevel.getByLevel(10)).isEqualTo(NetworkConstraintLevel.TEN);
     }
 
-
     @Test
     void getByLevelThrowingTest() {
         assertThatException().isThrownBy(() -> NetworkConstraintLevel.getByLevel(0)).withMessage("Value {0} is not a network constraint level value (1-10)");
