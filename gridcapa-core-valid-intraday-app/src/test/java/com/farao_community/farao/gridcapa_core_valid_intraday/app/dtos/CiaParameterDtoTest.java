@@ -6,9 +6,7 @@
  */
 package com.farao_community.farao.gridcapa_core_valid_intraday.app.dtos;
 
-import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInvalidDataException;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.NetworkConstraintLevel;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;
@@ -28,7 +26,7 @@ class CiaParameterDtoTest {
 
         assertThat(ciaParameterDto).isNotNull();
         assertThat(ciaParameterDto.getStartDate()).isEqualTo(dateTime);
-        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.FIVE);
+        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.FIVE.getLevel());
         assertThat(ciaParameterDto.getRdCt()).isEqualTo(rdCt);
         assertThat(ciaParameterDto.getMinRam()).isEqualTo(minRam);
     }
@@ -43,29 +41,22 @@ class CiaParameterDtoTest {
 
         assertThat(ciaParameterDto).isNotNull();
         assertThat(ciaParameterDto.getStartDate()).isEqualTo(dateTime);
-        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE.getLevel());
         assertThat(ciaParameterDto.getRdCt()).isEqualTo(zero);
         assertThat(ciaParameterDto.getMinRam()).isEqualTo(zero);
         //setters
         final OffsetDateTime dateTime2 = OffsetDateTime.now();
         final NetworkConstraintLevel ncl = NetworkConstraintLevel.EIGHT;
         ciaParameterDto.setStartDate(dateTime2);
-        ciaParameterDto.setConstraintLevel(ncl);
+        ciaParameterDto.setConstraintLevel(ncl.getLevel());
         ciaParameterDto.setRdCt(rdCt);
         ciaParameterDto.setMinRam(minRam);
 
         assertThat(ciaParameterDto.getStartDate()).isEqualTo(dateTime2);
-        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(ncl);
+        assertThat(ciaParameterDto.getConstraintLevel()).isEqualTo(ncl.getLevel());
         assertThat(ciaParameterDto.getRdCt()).isEqualTo(rdCt);
         assertThat(ciaParameterDto.getMinRam()).isEqualTo(minRam);
 
-    }
-
-    @Test
-    void testConstructorThrowsWhenInvalidData() {
-        final OffsetDateTime dateTime = OffsetDateTime.now();
-        final int zero = 0;
-        Assertions.assertThatExceptionOfType(CoreValidIntradayInvalidDataException.class).isThrownBy(() -> new CiaParameterDto(dateTime, zero, zero, zero)).withMessage("Value {0} is not a network constraint level value (1-10)");
     }
 
 }

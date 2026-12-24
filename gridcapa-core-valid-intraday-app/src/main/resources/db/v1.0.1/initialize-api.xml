@@ -45,6 +45,6 @@
                           columnName="id"
                           defaultOnNull="false"
                           generationType="ALWAYS"
-                          tableName="net-position-history"/>
+                          tableName="cia-parameter"/>
     </changeSet>
 </databaseChangeLog>
