@@ -51,7 +51,7 @@ class CoreValidIntradayControllerTest {
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
         assertThat(body.getStartDate()).isEqualTo(now);
-        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE.getLevel());
         assertThat(body.getRdCt()).isEqualTo(rdCt);
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
@@ -69,7 +69,7 @@ class CoreValidIntradayControllerTest {
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
         assertThat(body.getStartDate()).isEqualTo(now);
-        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE.getLevel());
         assertThat(body.getRdCt()).isEqualTo(rdCt);
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
@@ -87,7 +87,7 @@ class CoreValidIntradayControllerTest {
         final CiaParameterDto body = ciaParameters.getBody();
         assertThat(body).isNotNull();
         assertThat(body.getStartDate()).isEqualTo(now);
-        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE);
+        assertThat(body.getConstraintLevel()).isEqualTo(NetworkConstraintLevel.ONE.getLevel());
         assertThat(body.getRdCt()).isEqualTo(rdCt);
         assertThat(body.getMinRam()).isEqualTo(minRam);
     }
