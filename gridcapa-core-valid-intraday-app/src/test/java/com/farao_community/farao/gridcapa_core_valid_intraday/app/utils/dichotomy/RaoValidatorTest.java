@@ -66,7 +66,8 @@ class RaoValidatorTest {
         when(studyPointData.crac()).thenReturn(crac);
         final FlowCnec flowCnec = mock(FlowCnec.class);
         when(crac.getFlowCnec(anyString())).thenReturn(flowCnec);
-        when(flowCnec.getState()).thenReturn(mock(State.class));
+        final State state = mock(State.class);
+        when(flowCnec.getState()).thenReturn(state);
         //when(flowResult.getMargin)
         RaoValidator raoValidator = new RaoValidator(coreValidIntradayRequest,
                                                      TestUtils.getTestCnecRam1(),
@@ -104,7 +105,8 @@ class RaoValidatorTest {
         when(studyPointData.crac()).thenReturn(crac);
         final FlowCnec flowCnec = mock(FlowCnec.class);
         when(crac.getFlowCnec(anyString())).thenReturn(flowCnec);
-        when(flowCnec.getState()).thenReturn(mock(State.class));
+        final State state = mock(State.class);
+        when(flowCnec.getState()).thenReturn(state);
         //when(flowResult.getMargin)
         RaoValidator raoValidator = new RaoValidator(coreValidIntradayRequest,
                                                      TestUtils.getTestCnecRam1(),
