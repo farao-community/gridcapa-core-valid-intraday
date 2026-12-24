@@ -36,6 +36,7 @@ import com.powsybl.openrao.commons.Unit;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.data.crac.api.cnec.FlowCnec;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
+import com.powsybl.openrao.data.raoresult.api.extension.FlowResult;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
 import org.apache.commons.collections4.map.MultiKeyMap;
@@ -124,7 +125,11 @@ public class CoreValidIntradayHandler {
         // limit to vertices with defining french CNECs
         final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefiningVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters, businessLogger);
         final List<Vertex> frenchCnecDefinedVertices = vertexToFrenchCnecs.stream().map(VertexToFrenchCnecs::vertex).toList();
+        final List<CnecRamBranchData> frenchCnecs = cnecRamBranchData.stream().filter(CnecRamBranchData::isFrench).toList();
+        final BigDecimal chargeRateLimit = BigDecimal.TEN; //TODO
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
+                frenchCnecs,
+                chargeRateLimit,
                 frenchCnecDefinedVertices,
                 coreValidIntradayRequest,
                 shiftStudyPointData
@@ -175,7 +180,7 @@ public class CoreValidIntradayHandler {
         final String jsonCracUrl = fileExporter.saveCracInJsonFormat(crac, timestamp);
         final RaoParameters raoParameters = RaoParameters.load(ReportNode.NO_OP);
         final String raoParametersUrl = fileExporter.saveRaoParametersAndGetUrl(raoParameters);
-        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, jsonCracUrl, raoParametersUrl);
+        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, crac, jsonCracUrl, raoParametersUrl);
     }
 
     private static String getLimitingElement(final Crac crac,
@@ -195,7 +200,9 @@ public class CoreValidIntradayHandler {
 
     private static double computeFlowMargin(final RaoResult raoResult,
                                             final FlowCnec flowCnec) {
-        return raoResult.getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
+
+        FlowResult flowResult = raoResult.getExtension(FlowResult.class);
+        return flowResult.getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
     }
 
     private static boolean hasRaoResult(final DichotomyStepResult<?> stepResult) {

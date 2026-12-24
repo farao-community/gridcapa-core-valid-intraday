@@ -10,6 +10,7 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -17,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
@@ -46,9 +49,14 @@ class DichotomyParallelizationWorkerTest {
     @Test
     void dichotomyParallelizationWorkerTest() throws ExecutionException, InterruptedException {
         DichotomyResult<RaoSuccessResponse> dichotomyResult = mock(DichotomyResult.class);
-        when(dichotomyRunner.runDichotomy(any(Vertex.class), any(CoreValidIntradayRequest.class), any(ShiftStudyPointData.class)))
+        when(dichotomyRunner.runDichotomy(any(List.class), any(BigDecimal.class), any(Vertex.class), any(CoreValidIntradayRequest.class), any(ShiftStudyPointData.class)))
                 .thenReturn(dichotomyResult);
-        final Future<DichotomyResult<RaoSuccessResponse>> dichotomyResultFuture = worker.runDichotomyForOneVertex(vertex, coreValidIntradayRequest, shiftStudyPointData);
+        final Future<DichotomyResult<RaoSuccessResponse>> dichotomyResultFuture = worker.runDichotomyForOneVertex(
+                TestUtils.getTestCnecRam1(),
+                BigDecimal.TEN,
+                vertex,
+                coreValidIntradayRequest,
+                shiftStudyPointData);
 
         DichotomyResult<RaoSuccessResponse> dichotomyResult1 = dichotomyResultFuture.get();
         assertThat(dichotomyResultFuture.isDone()).isTrue();

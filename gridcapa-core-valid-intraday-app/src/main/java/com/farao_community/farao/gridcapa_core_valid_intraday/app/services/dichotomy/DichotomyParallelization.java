@@ -9,12 +9,14 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dich
 import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,17 +38,16 @@ public class DichotomyParallelization {
         this.businessLogger = businessLogger;
     }
 
-    public Map<Vertex, DichotomyResult<RaoSuccessResponse>> launchDichotomy(final List<Vertex> vertices,
+    public Map<Vertex, DichotomyResult<RaoSuccessResponse>> launchDichotomy(final List<CnecRamBranchData> frenchCnecs,
+                                                                            final BigDecimal chargeRateLimit,
+                                                                            final List<Vertex> vertices,
                                                                             final CoreValidIntradayRequest coreValidIntradayRequest,
                                                                             final ShiftStudyPointData shiftStudyPointData) {
 
         businessLogger.info("[START] - Starting all dichotomies");
         final List<Pair<Vertex, Future<DichotomyResult<RaoSuccessResponse>>>> futures = new ArrayList<>();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = new HashMap<>();
-        vertices.forEach(vertex -> futures.add(Pair.of(vertex, worker.runDichotomyForOneVertex(vertex,
-                                                                                               coreValidIntradayRequest,
-                                                                                               shiftStudyPointData)))
-        );
+        vertices.forEach(vertex -> futures.add(Pair.of(vertex, worker.runDichotomyForOneVertex(frenchCnecs, chargeRateLimit, vertex, coreValidIntradayRequest, shiftStudyPointData))));
         futures.forEach(future -> {
             try {
                 results.put(future.getKey(), waitAndGet(future));

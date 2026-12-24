@@ -56,6 +56,7 @@ public final class CnecRamMapper {
                                      constraintResult.getDomainLimit().isRegion(),
                                      cb.getTsoOrigin().equals(FRENCH_TSO_ORIGIN),
                                      cb.getOutage().getName().equals(BASECASE),
+                                     cb.getFMax(),
                                      ptdfs);
     }
 

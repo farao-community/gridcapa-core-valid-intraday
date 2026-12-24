@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Objects;
@@ -72,7 +73,7 @@ class DichotomyRunnerTest {
         when(shiftStudyPointData.netPositions()).thenReturn(Map.of(FRENCH_TSO_EIC, 2000.0, "10YBE----------2", 6000.0, "10YCB-GERMANY--8", 8000.0));
         when(shiftStudyPointData.scalableZonalData()).thenReturn(glskDocument.getZonalScalable(network, timestamp.toInstant()));
         final Vertex vertex = TestUtils.getSingleVertex();
-        dichotomyRunner.runDichotomy(vertex, coreValidIntradayRequest, shiftStudyPointData);
+        dichotomyRunner.runDichotomy(TestUtils.getTestCnecRam1(), BigDecimal.valueOf(100), vertex, coreValidIntradayRequest, shiftStudyPointData);
         verify(raoRunnerClient, times(4)).runRao(any());
     }
 }

@@ -18,6 +18,7 @@ class CnecRamBranchDataTest {
     private static final int RAM_0_CORE = 100;
     private static final int RAM = 1200;
     private static final int AMR = 200;
+    private static final float F_MAX = 300;
 
     @Test
     void testCnecRamBranchData() {
@@ -25,7 +26,7 @@ class CnecRamBranchDataTest {
         final boolean isLimiting = true;
         final boolean isFrench = true;
         final boolean isBaseCase = true;
-        CnecRamBranchData cnecRamBranchData = new CnecRamBranchData(TEST_ID, RAM_0_CORE, AMR, RAM, isLimiting, isFrench, isBaseCase, ptdfs);
+        CnecRamBranchData cnecRamBranchData = new CnecRamBranchData(TEST_ID, RAM_0_CORE, AMR, RAM, isLimiting, isFrench, isBaseCase, F_MAX, ptdfs);
         Assertions.assertThat(cnecRamBranchData).isNotNull();
         Assertions.assertThat(cnecRamBranchData.branchId())
                 .isEqualTo(TEST_ID);
@@ -36,6 +37,7 @@ class CnecRamBranchDataTest {
                 .isEqualTo(cnecRamBranchData.getAmr())
                 .isEqualTo(AMR);
         Assertions.assertThat(cnecRamBranchData.ram()).isEqualTo(RAM);
+        Assertions.assertThat(cnecRamBranchData.fMax()).isEqualTo(F_MAX);
         Assertions.assertThat(cnecRamBranchData.isFrench()).isTrue();
         Assertions.assertThat(cnecRamBranchData.isPresolved()).isTrue();
         Assertions.assertThat(cnecRamBranchData.isBaseCase()).isTrue();
