@@ -83,7 +83,7 @@ class RaoValidatorTest {
     }
 
     @Test
-    void validateNetworkTestMarginKo() throws ValidationException {
+    void validateNetworkTestMarginKo() {
         when(coreValidIntradayRequest.getTimestamp()).thenReturn(TEST_TIMESTAMP);
         when(coreValidIntradayRequest.getId()).thenReturn("id_123");
         when(coreValidIntradayRequest.getCurrentRunId()).thenReturn("run_id_123");

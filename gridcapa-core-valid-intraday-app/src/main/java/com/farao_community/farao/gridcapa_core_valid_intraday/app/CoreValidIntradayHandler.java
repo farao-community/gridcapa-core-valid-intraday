@@ -135,9 +135,7 @@ public class CoreValidIntradayHandler {
                 shiftStudyPointData
         );
         // log limiting elements
-        raoResultByVertex.forEach((vertex, dichotomyResult) -> {
-            logLimitingElement(vertex, dichotomyResult, filteredCrac);
-        });
+        raoResultByVertex.forEach((vertex, dichotomyResult) -> logLimitingElement(vertex, dichotomyResult, filteredCrac));
         // compute IVAs
         final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, vertexToFrenchCnecs, coreHubsConfiguration, businessLogger);
         final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
