@@ -94,7 +94,7 @@ class ComputeUtilsTest {
     void computeCnecVertexProductError() {
         final CoreHubsConfiguration hubs = new TestUtils.TestCoreHubConf();
         final Vertex vertex = new Vertex(1, Map.of("ZZ1", 10000, "ZZ2", 1000, "ZZ3", 100));
-        final CnecRamBranchData cnec = new CnecRamBranchData("id1", 1450, 157, 15, true, false, true, Map.of("ZZ1", BigDecimal.valueOf(.2), "ZZ2", BigDecimal.valueOf(0.3), "ZZ3", BigDecimal.valueOf(.4)));
+        final CnecRamBranchData cnec = new CnecRamBranchData("id1", 1450, 157, 15, true, false, true, 100.0f, Map.of("ZZ1", BigDecimal.valueOf(.2), "ZZ2", BigDecimal.valueOf(0.3), "ZZ3", BigDecimal.valueOf(.4)));
         Assertions.assertThatThrownBy(() -> ComputeUtils.computeCnecVertexProduct(vertex, cnec, hubs.getCoreHubs()))
                 .doesNotThrowAnyExceptionExcept(NullPointerException.class);
     }
@@ -103,7 +103,7 @@ class ComputeUtilsTest {
     void computeCnecVertexProduct() {
         final CoreHubsConfiguration hubs = new TestUtils.TestCoreHubConf();
         final Vertex vertex = new Vertex(1, Map.of("AA", 10000, "BB", 1000, "CC", 100));
-        final CnecRamBranchData cnec = new CnecRamBranchData("id1", 1450, 157, 15, true, false, true, Map.of("AA", BigDecimal.valueOf(.2), "BB", BigDecimal.valueOf(0.3), "CC", BigDecimal.valueOf(.4)));
+        final CnecRamBranchData cnec = new CnecRamBranchData("id1", 1450, 157, 15, true, false, true, 100.0f, Map.of("AA", BigDecimal.valueOf(.2), "BB", BigDecimal.valueOf(0.3), "CC", BigDecimal.valueOf(.4)));
         Assertions.assertThat(ComputeUtils.computeCnecVertexProduct(vertex, cnec, hubs.getCoreHubs())).isEqualByComparingTo(BigDecimal.valueOf(2340));
     }
 

@@ -7,6 +7,8 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app;
 
 import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
+import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
+import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
@@ -14,6 +16,7 @@ import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRam
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.SelectedVertexData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileImporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.PrefilterVertices;
@@ -27,11 +30,16 @@ import com.powsybl.commons.report.ReportNode;
 import com.powsybl.glsk.api.GlskDocument;
 import com.powsybl.glsk.commons.ZonalData;
 import com.powsybl.iidm.modification.scalable.Scalable;
+import com.powsybl.iidm.network.Country;
 import com.powsybl.iidm.network.Network;
-import com.powsybl.openrao.commons.EICode;
-import com.powsybl.openrao.data.crac.io.fbconstraint.FbConstraintCreationContext;
+import com.powsybl.openrao.commons.Unit;
+import com.powsybl.openrao.data.crac.api.Crac;
+import com.powsybl.openrao.data.crac.api.cnec.FlowCnec;
+import com.powsybl.openrao.data.raoresult.api.RaoResult;
+import com.powsybl.openrao.data.raoresult.api.extension.FlowResult;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
+import org.apache.commons.collections4.map.MultiKeyMap;
 import org.slf4j.Logger;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
@@ -41,10 +49,13 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
-import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.FrenchDefiningCnecFinder.getFrenchCnecsDefiningVertices;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager.getOrderedIvasByCnec;
 
 /**
  * @author Marc Schwitzguebel {@literal <marc.schwitzguebel_externe at rte-france.com>}
@@ -90,16 +101,12 @@ public class CoreValidIntradayHandler {
         final List<Vertex> importedVertices = fileImporter.importVertices(coreValidIntradayRequest.getVertices());
         final Network network = fileImporter.importNetwork(coreValidIntradayRequest.getCgm());
         final GlskDocument glskDocument = fileImporter.importGlskFile(coreValidIntradayRequest.getGlsk());
-        final FbConstraintCreationContext fbConstraintCreationContext = fileImporter.importMergedCnec(coreValidIntradayRequest.getMergedCnec(), network, targetProcessDateTime);
+        final Crac filteredCrac = filterFrenchCnecs(fileImporter.importMergedCnec(coreValidIntradayRequest.getMergedCnec(), network, targetProcessDateTime).getCrac());
         final ReferenceProgram marketPoints = fileImporter.importReferenceProgram(coreValidIntradayRequest.getMarketPoint(), targetProcessDateTime);
-        if (coreValidIntradayRequest.getOcappiMarketPoint() != null) {
-            marketPoints.getAllGlobalNetPositions()
-                    .put(new EICode(FRENCH_TSO_EIC),
-                         fileImporter.importAggregatedScheduleFile(coreValidIntradayRequest.getOcappiMarketPoint(), targetProcessDateTime).doubleValue());
-        }
         // select vertices
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
-        final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubsConfiguration.getCoreHubs());
+        final List<CoreHub> coreHubs = coreHubsConfiguration.getCoreHubs();
+        final Map<String, Double> globalNetPositions = getGlobalNetPositionsByEICode(marketPoints, coreHubs);
         final List<Vertex> prefilteredVertices = prefilterVertices.prefilterVertices(targetProcessDateTime, globalNetPositions, network, importedVertices, coreValidIntradayTaskParameters);
         businessLogger.info("Prefiltered vertices count: {}", prefilteredVertices.size());
         final List<SelectedVertexData> ponderatedSelection = verticesSelector.selectionSynthesis(prefilteredVertices, globalNetPositions, cnecRamBranchData, coreValidIntradayTaskParameters);
@@ -110,20 +117,41 @@ public class CoreValidIntradayHandler {
                                                                            globalNetPositions,
                                                                            glskDocument,
                                                                            network,
-                                                                           fbConstraintCreationContext);
-        //save network to be able to have different copies per vertex
+                                                                           filteredCrac);
+        // save network to be able to have different copies per vertex
         fileExporter.saveNetworkForTimestamp(network, coreValidIntradayRequest.getTimestamp());
-        //run parallel dichotomy on every chosen vertex
+        // run parallel dichotomy on every chosen vertex
+        final List<Vertex> selectedVertices = getVerticesFromSelectedVertexData(ponderatedSelection);
+        // limit to vertices with defining french CNECs
+        final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefiningVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters, businessLogger);
+        final List<Vertex> frenchCnecDefinedVertices = vertexToFrenchCnecs.stream().map(VertexToFrenchCnecs::vertex).toList();
+        final List<CnecRamBranchData> frenchCnecs = cnecRamBranchData.stream().filter(CnecRamBranchData::isFrench).toList();
+        final BigDecimal chargeRateLimit = BigDecimal.TEN; //TODO
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
-                getVerticesFromSelectedVertexData(ponderatedSelection),
+                frenchCnecs,
+                chargeRateLimit,
+                frenchCnecDefinedVertices,
                 coreValidIntradayRequest,
                 shiftStudyPointData
         );
+        // log limiting elements
+        raoResultByVertex.forEach((vertex, dichotomyResult) -> logLimitingElement(vertex, dichotomyResult, filteredCrac));
         // compute IVAs
-        final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, cnecRamBranchData, coreHubsConfiguration);
-        final Map<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
-        //TODO output IVAs
+        final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, vertexToFrenchCnecs, coreHubsConfiguration, businessLogger);
+        final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
+        // output IVAs
+        fileExporter.saveIvaForTimestamp(getOrderedIvasByCnec(totalIvas, targetProcessDateTime));
         return coreValidIntradayRequest.getId();
+    }
+
+    private void logLimitingElement(final Vertex vertex,
+                                    final DichotomyResult<RaoSuccessResponse> dichotomyResult,
+                                    final Crac filteredCrac) {
+        if (hasRaoResult(dichotomyResult.getLowestInvalidStep())) {
+            final RaoResult raoResult = dichotomyResult.getLowestInvalidStep().getRaoResult();
+            final String limitingElement = getLimitingElement(filteredCrac, raoResult);
+            businessLogger.info("Limiting elements for vertex {}: {}", vertex.vertexId(), limitingElement);
+        }
     }
 
     private static void setUpEventLogging(final CoreValidIntradayRequest coreValidIntradayRequest) {
@@ -145,11 +173,46 @@ public class CoreValidIntradayHandler {
                                                    final Map<String, Double> globalNetPositions,
                                                    final GlskDocument glskDocument,
                                                    final Network network,
-                                                   final FbConstraintCreationContext cracCreationContext) {
+                                                   final Crac crac) {
         final ZonalData<Scalable> scalableZonalData = glskDocument.getZonalScalable(network, timestamp.toInstant());
-        final String jsonCracUrl = fileExporter.saveCracInJsonFormat(cracCreationContext.getCrac(), timestamp);
+        final String jsonCracUrl = fileExporter.saveCracInJsonFormat(crac, timestamp);
         final RaoParameters raoParameters = RaoParameters.load(ReportNode.NO_OP);
         final String raoParametersUrl = fileExporter.saveRaoParametersAndGetUrl(raoParameters);
-        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, cracCreationContext, jsonCracUrl, raoParametersUrl);
+        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, crac, jsonCracUrl, raoParametersUrl);
+    }
+
+    private static String getLimitingElement(final Crac crac,
+                                             final RaoResult raoResult) {
+        double worstMargin = Double.MAX_VALUE;
+        Optional<FlowCnec> worstCnec = Optional.empty();
+        for (final FlowCnec flowCnec : crac.getFlowCnecs()) {
+            final double margin = computeFlowMargin(raoResult, flowCnec);
+            if (margin < worstMargin) {
+                worstMargin = margin;
+                worstCnec = Optional.of(flowCnec);
+            }
+        }
+        final double finalWorstMargin = worstMargin;
+        return worstCnec.map(c -> c.getName() + ", margin: " + finalWorstMargin).orElse("None");
+    }
+
+    private static double computeFlowMargin(final RaoResult raoResult,
+                                            final FlowCnec flowCnec) {
+
+        FlowResult flowResult = raoResult.getExtension(FlowResult.class);
+        return flowResult.getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
+    }
+
+    private static boolean hasRaoResult(final DichotomyStepResult<?> stepResult) {
+        return stepResult != null && stepResult.getRaoResult() != null;
+    }
+
+    private Crac filterFrenchCnecs(final Crac crac) {
+        final Set<String> nonFrCnecIds = crac.getFlowCnecs().stream()
+                .filter(cnec -> !cnec.getOperator().equals(Country.FR.name()))
+                .map(FlowCnec::getId)
+                .collect(Collectors.toUnmodifiableSet());
+        crac.removeFlowCnecs(nonFrCnecIds);
+        return crac;
     }
 }

@@ -14,10 +14,12 @@ import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestCnecRam1;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestVertices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,14 +39,14 @@ class DichotomyParallelizationTest {
         final CoreValidIntradayRequest request = mock(CoreValidIntradayRequest.class);
         final ShiftStudyPointData shiftStudyPointData = mock(ShiftStudyPointData.class);
 
-        when(worker.runDichotomyForOneVertex(any(Vertex.class), any(CoreValidIntradayRequest.class), any(ShiftStudyPointData.class)))
+        when(worker.runDichotomyForOneVertex(any(List.class), any(BigDecimal.class), any(Vertex.class), any(CoreValidIntradayRequest.class), any(ShiftStudyPointData.class)))
                 .thenReturn(CompletableFuture.completedFuture(DichotomyResult.buildFromRaoFailure(FAILED)));
 
         final DichotomyParallelization dichotomyParallelization = new DichotomyParallelization(worker, businessLogger);
         final List<Vertex> testVertices = getTestVertices();
-        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = dichotomyParallelization.launchDichotomy(testVertices, request, shiftStudyPointData);
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = dichotomyParallelization.launchDichotomy(getTestCnecRam1(), BigDecimal.valueOf(100), testVertices, request, shiftStudyPointData);
 
-        verify(worker, times(testVertices.size())).runDichotomyForOneVertex(any(), any(), any());
+        verify(worker, times(testVertices.size())).runDichotomyForOneVertex(any(), any(), any(), any(), any());
         assertThat(results).hasSameSizeAs(testVertices);
         results.forEach(
                 (vertex, result) -> {
@@ -63,14 +65,14 @@ class DichotomyParallelizationTest {
 
         final DichotomyResult<RaoSuccessResponse> dichotomyResult = mock(DichotomyResult.class);
 
-        when(worker.runDichotomyForOneVertex(any(Vertex.class), any(CoreValidIntradayRequest.class), any(ShiftStudyPointData.class)))
+        when(worker.runDichotomyForOneVertex(any(List.class), any(BigDecimal.class), any(Vertex.class), any(CoreValidIntradayRequest.class), any(ShiftStudyPointData.class)))
                 .thenReturn(CompletableFuture.completedFuture(dichotomyResult));
 
         final DichotomyParallelization dichotomyParallelization = new DichotomyParallelization(worker, businessLogger);
         final List<Vertex> testVertices = getTestVertices();
-        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = dichotomyParallelization.launchDichotomy(testVertices, request, shiftStudyPointData);
+        final Map<Vertex, DichotomyResult<RaoSuccessResponse>> results = dichotomyParallelization.launchDichotomy(getTestCnecRam1(), BigDecimal.valueOf(100), testVertices, request, shiftStudyPointData);
 
-        verify(worker, times(testVertices.size())).runDichotomyForOneVertex(any(), any(), any());
+        verify(worker, times(testVertices.size())).runDichotomyForOneVertex(any(), any(), any(), any(), any());
         assertThat(results).hasSameSizeAs(testVertices);
         results.forEach(
                 (vertex, result) -> {

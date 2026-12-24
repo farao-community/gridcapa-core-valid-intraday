@@ -15,6 +15,7 @@ import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInternalException;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.configuration.DichotomyConfiguration;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileImporter;
@@ -29,8 +30,10 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Service
 public class DichotomyRunner {
@@ -61,16 +64,22 @@ public class DichotomyRunner {
         this.businessLogger = businessLogger;
     }
 
-    public DichotomyResult<RaoSuccessResponse> runDichotomy(final Vertex vertex,
+    public DichotomyResult<RaoSuccessResponse> runDichotomy(final List<CnecRamBranchData> frenchCnecs,
+                                                            final BigDecimal chargeRateLimit,
+                                                            final Vertex vertex,
                                                             final CoreValidIntradayRequest coreValidIntradayRequest,
                                                             final ShiftStudyPointData shiftStudyPointData) {
-        final DichotomyEngine<RaoSuccessResponse> engine = buildDichotomyEngine(vertex,
+        final DichotomyEngine<RaoSuccessResponse> engine = buildDichotomyEngine(frenchCnecs,
+                                                                                chargeRateLimit,
+                                                                                vertex,
                                                                                 coreValidIntradayRequest,
                                                                                 shiftStudyPointData);
         return engine.run(loadNetworkFromMinio(coreValidIntradayRequest.getTimestamp()));
     }
 
-    private DichotomyEngine<RaoSuccessResponse> buildDichotomyEngine(final Vertex vertex,
+    private DichotomyEngine<RaoSuccessResponse> buildDichotomyEngine(final List<CnecRamBranchData> frenchCnecs,
+                                                                     final BigDecimal chargeRateLimit,
+                                                                     final Vertex vertex,
                                                                      final CoreValidIntradayRequest coreValidIntradayRequest,
                                                                      final ShiftStudyPointData shiftStudyPointData) {
         return DichotomyEngine.<RaoSuccessResponse>builder()
@@ -82,11 +91,13 @@ public class DichotomyRunner {
                                                                 shiftStudyPointData,
                                                                 businessLogger))
                 .withNetworkValidator(new RaoValidator(coreValidIntradayRequest,
+                                                       frenchCnecs,
+                                                       chargeRateLimit,
+                                                       vertex,
                                                        fileImporter,
                                                        fileExporter,
                                                        raoRunnerClient,
-                                                       shiftStudyPointData.jsonCracUrl(),
-                                                       shiftStudyPointData.raoParametersUrl(),
+                                                       shiftStudyPointData,
                                                        businessLogger))
                 .build();
     }

@@ -32,7 +32,7 @@ class CoreValidIntradayTaskParametersTest {
         assertThat(params.getPonderationAngle()).isEqualTo(33);
         assertThat(params.getPonderationConstrained()).isEqualTo(34);
         assertThat(params.getRamMargin()).isEqualTo(15);
-        assertThat(params.getMergeAngle()).isEqualTo(1);
+        assertThat(params.getMergeAngle()).isEqualTo(0.5);
         assertThat(params.getFrenchCnecCountLimit()).isEqualTo(7);
         assertThat(params.isHubCapacityFilterActive()).isTrue();
     }
@@ -110,4 +110,25 @@ class CoreValidIntradayTaskParametersTest {
                 .withMessage("Validation of parameters failed. Failure reasons are: [\"Parameter IS_HISTORIC_FILTER_ACTIVE was expected to be of type BOOLEAN, got INT\"].");
     }
 
+    @Test
+    void validationFailureDoubleParameterNotParseableTest() {
+        final List<TaskParameterDto> parameters = List.of(
+                new TaskParameterDto("MERGE_ANGLE", "DOUBLE", "true", "false")
+        );
+
+        Assertions.assertThatExceptionOfType(CoreValidIntradayInvalidDataException.class)
+                .isThrownBy(() -> new CoreValidIntradayTaskParameters(parameters))
+                .withMessage("Validation of parameters failed. Failure reasons are: [\"Parameter MERGE_ANGLE could not be parsed as double (value: true)\"].");
+    }
+
+    @Test
+    void validationFailureDoubleParameterNotDoubleTest() {
+        final List<TaskParameterDto> parameters = List.of(
+                new TaskParameterDto("MERGE_ANGLE", "INT", "1", "1")
+        );
+
+        Assertions.assertThatExceptionOfType(CoreValidIntradayInvalidDataException.class)
+                .isThrownBy(() -> new CoreValidIntradayTaskParameters(parameters))
+                .withMessage("Validation of parameters failed. Failure reasons are: [\"Parameter MERGE_ANGLE was expected to be of type DOUBLE, got INT\"].");
+    }
 }
