@@ -9,12 +9,15 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.services.dich
 import com.farao_community.farao.dichotomy.api.results.DichotomyResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
 import com.farao_community.farao.rao_runner.api.resource.RaoSuccessResponse;
 import org.slf4j.MDC;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 
@@ -28,12 +31,16 @@ public class DichotomyParallelizationWorker {
     }
 
     @Async("threadPoolTaskExecutor")
-    public Future<DichotomyResult<RaoSuccessResponse>> runDichotomyForOneVertex(final Vertex vertex,
+    public Future<DichotomyResult<RaoSuccessResponse>> runDichotomyForOneVertex(final List<CnecRamBranchData> frenchCnecs,
+                                                                                final BigDecimal chargeRateLimit,
+                                                                                final Vertex vertex,
                                                                                 final CoreValidIntradayRequest coreValidIntradayRequest,
                                                                                 final ShiftStudyPointData shiftStudyPointData) {
         // propagate in logs MDC the task requestId as an extra field to be able to send logs with calculation tasks.
         MDC.put("gridcapa-task-id", coreValidIntradayRequest.getId());
-        final DichotomyResult<RaoSuccessResponse> dichotomyResult = dichotomyRunner.runDichotomy(vertex,
+        final DichotomyResult<RaoSuccessResponse> dichotomyResult = dichotomyRunner.runDichotomy(frenchCnecs,
+                                                                                                 chargeRateLimit,
+                                                                                                 vertex,
                                                                                                  coreValidIntradayRequest,
                                                                                                  shiftStudyPointData);
         return CompletableFuture.completedFuture(dichotomyResult);

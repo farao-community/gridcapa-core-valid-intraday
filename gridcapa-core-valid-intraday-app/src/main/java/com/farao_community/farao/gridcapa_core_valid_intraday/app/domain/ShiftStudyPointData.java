@@ -8,11 +8,13 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.domain;
 
 import com.powsybl.glsk.commons.ZonalData;
 import com.powsybl.iidm.modification.scalable.Scalable;
+import com.powsybl.openrao.data.crac.api.Crac;
 
 import java.util.Map;
 
 public record ShiftStudyPointData(Map<String, Double> netPositions,
                                   ZonalData<Scalable> scalableZonalData,
+                                  Crac crac,
                                   String jsonCracUrl,
                                   String raoParametersUrl) {
 }

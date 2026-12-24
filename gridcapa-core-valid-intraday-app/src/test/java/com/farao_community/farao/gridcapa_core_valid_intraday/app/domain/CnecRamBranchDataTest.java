@@ -19,6 +19,7 @@ class CnecRamBranchDataTest {
     private static final int RAM_0_CORE = 100;
     private static final int RAM = 1200;
     private static final int AMR = 200;
+    private static final float F_MAX = 300;
 
     @Test
     void testCnecRamBranchData() {
@@ -32,9 +33,9 @@ class CnecRamBranchDataTest {
         final boolean isLimiting = true;
         final boolean isFrench = true;
         final boolean isBaseCase = true;
-        CnecRamBranchData cnecRamBranchData = new CnecRamBranchData(TEST_ID, RAM_0_CORE, AMR, RAM, isLimiting, isFrench, isBaseCase, ptdfs);
-        assertThat(cnecRamBranchData).isNotNull();
-        assertThat(cnecRamBranchData.branchId())
+        CnecRamBranchData cnecRamBranchData = new CnecRamBranchData(TEST_ID, RAM_0_CORE, AMR, RAM, isLimiting, isFrench, isBaseCase, F_MAX, ptdfs);
+        Assertions.assertThat(cnecRamBranchData).isNotNull();
+        Assertions.assertThat(cnecRamBranchData.branchId())
                 .isEqualTo(TEST_ID);
         assertThat(cnecRamBranchData.ram0Core())
                 .isEqualTo(cnecRamBranchData.getRam0Core())
@@ -42,11 +43,12 @@ class CnecRamBranchDataTest {
         assertThat(cnecRamBranchData.amr())
                 .isEqualTo(cnecRamBranchData.getAmr())
                 .isEqualTo(AMR);
-        assertThat(cnecRamBranchData.ram()).isEqualTo(RAM);
-        assertThat(cnecRamBranchData.isFrench()).isTrue();
-        assertThat(cnecRamBranchData.isPresolved()).isTrue();
-        assertThat(cnecRamBranchData.isBaseCase()).isTrue();
-        assertThat(cnecRamBranchData.getPtdfValues())
+        Assertions.assertThat(cnecRamBranchData.ram()).isEqualTo(RAM);
+        Assertions.assertThat(cnecRamBranchData.fMax()).isEqualTo(F_MAX);
+        Assertions.assertThat(cnecRamBranchData.isFrench()).isTrue();
+        Assertions.assertThat(cnecRamBranchData.isPresolved()).isTrue();
+        Assertions.assertThat(cnecRamBranchData.isBaseCase()).isTrue();
+        Assertions.assertThat(cnecRamBranchData.getPtdfValues())
                 .isEqualTo(cnecRamBranchData.ptdfValues())
                 .isEqualTo(ptdfs);
         assertThat(cnecRamBranchData.getPtdfValue(code1)).isEqualTo(value1);
