@@ -1,0 +1,50 @@
+<?xml version="1.1" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:pro="http://www.liquibase.org/xml/ns/pro"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd
+                   http://www.liquibase.org/xml/ns/pro
+                   http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd
+                   http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet author="MSCH" id="init-1.0.1">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="cia-parameter"/>
+           </not>
+        </preConditions>
+        <createTable tableName="cia-parameter">
+            <column name="id" type="bigint">
+                <constraints nullable="false"
+                             primaryKey="true"
+                             primaryKeyName="cia_parameter_pkey"/>
+            </column>
+            <column name="timestamp" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="network-constraint-level" type="VARCHAR(5)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rd-ct" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="min-ram" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="MSCH" id="addAutoIncrement-init-1.0.1">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="cia-parameter"/>
+        </preConditions>
+        <addAutoIncrement columnDataType="bigint"
+                          columnName="id"
+                          defaultOnNull="false"
+                          generationType="ALWAYS"
+                          tableName="cia-parameter"/>
+    </changeSet>
+</databaseChangeLog>

@@ -20,13 +20,12 @@ import com.powsybl.iidm.network.VariantManager;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.TEST_TIMESTAMP;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -35,7 +34,6 @@ class CoreValidNetworkShifterTest {
 
     @Test
     void  shiftNetworkTest() throws ShiftingException {
-        final OffsetDateTime offsetDateTime = OffsetDateTime.of(2019, 1, 8, 2, 0, 0, 0, ZoneOffset.UTC);
         final TestUtils.TestCoreHubReducedRealConf coreHubConf = new TestUtils.TestCoreHubReducedRealConf();
         final Vertex vertex = TestUtils.getSingleVertex();
         final ShiftStudyPointData shiftStudyPointData = mock(ShiftStudyPointData.class);
@@ -46,7 +44,7 @@ class CoreValidNetworkShifterTest {
         CoreValidNetworkShifter coreValidNetworkShifter = new CoreValidNetworkShifter(coreHubConf, vertex, shiftStudyPointData, businessLogger);
 
         final Network network = Network.read("network_12nodes_disconnected_hvdc.uct", Objects.requireNonNull(getClass().getResourceAsStream("/shift/network_12nodes_disconnected_hvdc.uct")));
-        final ZonalData<Scalable> zonalScalable = glskDocument.getZonalScalable(network, offsetDateTime.toInstant());
+        final ZonalData<Scalable> zonalScalable = glskDocument.getZonalScalable(network, TEST_TIMESTAMP.toInstant());
 
         final Optional<Double> sumBeforeShift = network.getGeneratorStream().map(Generator::getTargetP).reduce(Double::sum);
         when(shiftStudyPointData.scalableZonalData()).thenReturn(zonalScalable);

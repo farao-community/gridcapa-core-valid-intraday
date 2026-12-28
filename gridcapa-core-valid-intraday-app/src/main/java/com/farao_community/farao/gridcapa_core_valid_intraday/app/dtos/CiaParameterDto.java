@@ -8,7 +8,6 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.dtos;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.OffsetDateTimeDeserializer;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.OffsetDateTimeSerializer;
-import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.NetworkConstraintLevel;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -22,7 +21,7 @@ public class CiaParameterDto {
     @JsonCreator
     public CiaParameterDto(final @JsonProperty("valid-from-date") OffsetDateTime startDate, final @JsonProperty("constraint-level") int constraintLevel, final @JsonProperty("rd-ct") int rdCt, final @JsonProperty("min-ram") int minRam) {
         this.startDate = startDate;
-        this.constraintLevel = NetworkConstraintLevel.getByLevel(constraintLevel);
+        this.constraintLevel = constraintLevel;
         this.rdCt = rdCt;
         this.minRam = minRam;
     }
@@ -32,7 +31,7 @@ public class CiaParameterDto {
     @JsonDeserialize(using = OffsetDateTimeDeserializer.class)
     private OffsetDateTime startDate;
 
-    private NetworkConstraintLevel constraintLevel;
+    private int constraintLevel;
 
     private int rdCt;
 
@@ -46,11 +45,11 @@ public class CiaParameterDto {
         this.startDate = startDate;
     }
 
-    public NetworkConstraintLevel getConstraintLevel() {
+    public int getConstraintLevel() {
         return constraintLevel;
     }
 
-    public void setConstraintLevel(final NetworkConstraintLevel constraintLevel) {
+    public void setConstraintLevel(final int constraintLevel) {
         this.constraintLevel = constraintLevel;
     }
 

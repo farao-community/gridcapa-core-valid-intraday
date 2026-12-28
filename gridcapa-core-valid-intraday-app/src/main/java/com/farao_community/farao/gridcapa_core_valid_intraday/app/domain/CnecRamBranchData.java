@@ -26,4 +26,8 @@ public record CnecRamBranchData(String branchId, int ram0Core, int amr, int ram,
     public Map<String, BigDecimal> getPtdfValues() {
         return Map.copyOf(ptdfValues);
     }
+
+    public BigDecimal getPtdfValue(final String code) {
+        return ptdfValues.get(code);
+    }
 }

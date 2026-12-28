@@ -8,6 +8,7 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.services;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.dtos.CiaParameterDto;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.CiaParameter;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.NetworkConstraintLevel;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.repositories.CiaParameterRepository;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,7 @@ public class CiaParameterService {
         ciaParameter.setTimestamp(dto.getStartDate());
         ciaParameter.setMinRam(dto.getMinRam());
         ciaParameter.setRedispatchCounterTrading(dto.getRdCt());
-        ciaParameter.setNetworkConstraintLevel(dto.getConstraintLevel());
+        ciaParameter.setNetworkConstraintLevel(NetworkConstraintLevel.getByLevel(dto.getConstraintLevel()));
         final CiaParameter ciaParameterSaved = ciaParameterRepository.saveAndFlush(ciaParameter);
         return buildDto(ciaParameterSaved);
     }

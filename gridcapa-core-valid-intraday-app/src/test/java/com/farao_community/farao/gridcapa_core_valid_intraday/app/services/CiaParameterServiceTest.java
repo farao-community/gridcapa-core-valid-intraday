@@ -55,7 +55,7 @@ class CiaParameterServiceTest {
         final CiaParameterDto actual = parameters.get();
         assertThat(actual.getMinRam()).isEqualTo(minRam);
         assertThat(actual.getRdCt()).isEqualTo(rdCt);
-        assertThat(actual.getConstraintLevel()).isEqualTo(four);
+        assertThat(actual.getConstraintLevel()).isEqualTo(four.getLevel());
     }
 
     @Test
@@ -67,7 +67,7 @@ class CiaParameterServiceTest {
         final CiaParameterDto ciaParameterDto = new CiaParameterDto(now, constraintLevel, rdCt, minRam);
         final CiaParameter ciaParameter = new CiaParameter();
         ciaParameter.setTimestamp(ciaParameterDto.getStartDate());
-        ciaParameter.setNetworkConstraintLevel(ciaParameterDto.getConstraintLevel());
+        ciaParameter.setNetworkConstraintLevel(NetworkConstraintLevel.getByLevel(ciaParameterDto.getConstraintLevel()));
         ciaParameter.setRedispatchCounterTrading(ciaParameterDto.getRdCt());
         ciaParameter.setMinRam(ciaParameterDto.getMinRam());
         when(ciaParameterRepository.findAll()).thenReturn(List.of());

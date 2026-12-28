@@ -9,6 +9,7 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.dichoto
 import com.farao_community.farao.dichotomy.api.NetworkValidator;
 import com.farao_community.farao.dichotomy.api.exceptions.ValidationException;
 import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
+import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileImporter;
@@ -26,6 +27,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
     private static final Logger LOGGER = LoggerFactory.getLogger(RaoValidator.class);
 
     private final CoreValidIntradayRequest coreValidIntradayRequest;
+    private final Vertex vertex;
     private final FileImporter fileImporter;
     private final FileExporter fileExporter;
     private final RaoRunnerClient raoRunnerClient;
@@ -36,6 +38,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
     private int variantCounter = 0;
 
     public RaoValidator(final CoreValidIntradayRequest coreValidIntradayRequest,
+                        final Vertex vertex,
                         final FileImporter fileImporter,
                         final FileExporter fileExporter,
                         final RaoRunnerClient raoRunnerClient,
@@ -43,6 +46,7 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
                         final String raoParametersUrl,
                         final Logger businessLogger) {
         this.fileImporter = fileImporter;
+        this.vertex = vertex;
         this.fileExporter = fileExporter;
         this.raoRunnerClient = raoRunnerClient;
         this.coreValidIntradayRequest = coreValidIntradayRequest;
@@ -57,8 +61,9 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
         final String scaledNetworkDirPath = generateScaledNetworkDirPath(network);
         final String scaledNetworkName = network.getNameOrId() + ".xiidm";
         final String networkPresignedUrl = fileExporter.saveNetworkInArtifact(network, scaledNetworkDirPath + scaledNetworkName, "", coreValidIntradayRequest.getTimestamp());
-        final RaoRequest raoRequest = buildRaoRequest(networkPresignedUrl, "CORE/VALID/" + scaledNetworkDirPath);
+        final RaoRequest raoRequest = buildRaoRequest(networkPresignedUrl, "CORE/VALID/IDCC/" + scaledNetworkDirPath);
         try {
+            businessLogger.info("[RAO STEP START]");
             LOGGER.info("RAO request sent: {}", raoRequest);
             final AbstractRaoResponse abstractRaoResponse = raoRunnerClient.runRao(raoRequest);
             LOGGER.info("RAO response received: {}", abstractRaoResponse);
@@ -71,7 +76,10 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
 
             final RaoSuccessResponse raoResponse = (RaoSuccessResponse) abstractRaoResponse;
             final RaoResult raoResult = fileImporter.importRaoResult(raoResponse.getRaoResultFileUrl(), fileImporter.importCracFromJson(raoResponse.getCracFileUrl(), network));
-            return DichotomyStepResult.fromNetworkValidationResult(raoResult, raoResponse);
+            final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse = DichotomyStepResult.fromNetworkValidationResult(raoResult, raoResponse);
+            businessLogger.info("[RAO STEP END] : is valid [{}], reason invalid: {}",
+                                raoSuccessResponse.isValid(), raoSuccessResponse.getReasonInvalid());
+            return raoSuccessResponse;
         } catch (RuntimeException e) {
             throw new ValidationException("RAO run failed", e);
         }
@@ -92,6 +100,6 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
     private String generateScaledNetworkDirPath(final Network network) {
         final String basePath = fileExporter.makeDestinationMinioPath(coreValidIntradayRequest.getTimestamp(), ARTIFACTS);
         final String variantName = network.getVariantManager().getWorkingVariantId();
-        return String.format("%s/%s-%s/", basePath, ++variantCounter, variantName);
+        return String.format("%s/%s/%s-%s/", basePath, vertex.vertexId(), ++variantCounter, variantName);
     }
 }
