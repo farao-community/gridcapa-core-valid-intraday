@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.computeCnecVertexProduct;
 import static java.math.RoundingMode.HALF_EVEN;
@@ -52,7 +53,7 @@ public final class FrenchDefiningCnecFinder {
 
         final List<CoreHub> coreHubsWithoutHvdcs = coreHubs.stream().filter(not(CoreHub::isHvdcHub)).toList();
         final List<CnecRamBranchData> marginFilteredCnecs = filterCnecsByMarginForVertex(vertex, cnecs, coreHubsWithoutHvdcs, taskParameters.getRamMargin());
-        final List<CnecRamBranchData> frenchNonLimitedCnecs = getFrenchNonLimitingCnecs(marginFilteredCnecs);
+        final List<CnecRamBranchData> frenchNonLimitedCnecs = getFrenchCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> nonFrenchLimitingCnecs = getNonFrenchLimitingCnecs(marginFilteredCnecs);
         final List<CnecRamBranchData> frenchCorrespondingCnecs = nonFrenchLimitingCnecs.stream()
                 .map(nonFrenchCnec -> getVertexCorrespondingFrenchCnec(nonFrenchCnec, frenchNonLimitedCnecs, coreHubsWithoutHvdcs, taskParameters.getMergeAngle(), businessLogger))
@@ -77,7 +78,7 @@ public final class FrenchDefiningCnecFinder {
     }
 
     private static boolean isAngleGreaterThan(final double mergeAngle,
-                                      final Tuple<BigDecimal, CnecRamBranchData> t) {
+                                              final Tuple<BigDecimal, CnecRamBranchData> t) {
         return t._1().compareTo(BigDecimal.valueOf(mergeAngle)) >= 0;
     }
 
@@ -124,7 +125,7 @@ public final class FrenchDefiningCnecFinder {
         return marginFilteredCnecs.stream().filter(not(CnecRamBranchData::isFrench).and(CnecRamBranchData::isPresolved)).toList();
     }
 
-    private static List<CnecRamBranchData> getFrenchNonLimitingCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
+    private static List<CnecRamBranchData> getFrenchCnecs(final List<CnecRamBranchData> marginFilteredCnecs) {
         return marginFilteredCnecs.stream().filter(CnecRamBranchData::isFrench).toList();
     }
 
@@ -132,15 +133,13 @@ public final class FrenchDefiningCnecFinder {
                                                                         final List<CnecRamBranchData> cnecs,
                                                                         final List<CoreHub> coreHubs,
                                                                         final int marginRam) {
-        return cnecs.stream().filter(cnec -> marginVertexCnec(vertex, cnec, coreHubs) < marginRam).toList();
+        return cnecs.stream().filter(isWithinMarginDistanceFromVertex(vertex, coreHubs, marginRam)).toList();
     }
 
     // Computes distance (margin) between Cnec and Vertex
-    private static int marginVertexCnec(final Vertex vertex,
-                                        final CnecRamBranchData cnec,
-                                        final List<CoreHub> coreHubs) {
-
-        final BigDecimal cnecVerticeProduct = computeCnecVertexProduct(vertex, cnec, coreHubs);
-        return BigDecimal.valueOf(cnec.ram()).subtract(cnecVerticeProduct).setScale(0, HALF_EVEN).intValue();
+    private static Predicate<CnecRamBranchData> isWithinMarginDistanceFromVertex(final Vertex vertex,
+                                                                                 final List<CoreHub> coreHubs,
+                                                                                 final int marginRam) {
+        return c -> BigDecimal.valueOf(c.ram()).subtract(computeCnecVertexProduct(vertex, c, coreHubs)).setScale(0, HALF_EVEN).intValue() < marginRam;
     }
 }
