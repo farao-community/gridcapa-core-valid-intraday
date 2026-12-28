@@ -58,7 +58,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
-import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.CoreValidIntradayConstants.FRENCH_TSO_EIC;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.FrenchDefiningCnecFinder.getFrenchCnecsDefinedVertices;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager.getOrderedIvasByCnec;
 

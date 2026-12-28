@@ -15,15 +15,9 @@ import org.slf4j.Logger;
 import java.util.List;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestCnecRam1;
-import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestCnecRam2;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestCoreValidIntradayTaskParametersMaxSelect2;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.getTestVertices3;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 class FrenchDefiningCnecFinderTest {
 
