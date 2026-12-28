@@ -61,7 +61,7 @@ public final class ComputeUtils {
     private static BigDecimal multiplyVertexAndCnecCoordinates(final Vertex vertex,
                                                                final CnecRamBranchData cnec,
                                                                final String code) {
-        return cnec.getPtdfValues().get(code).multiply(BigDecimal.valueOf(vertex.coordinates().get(code)));
+        return cnec.getPtdfValue(code).multiply(BigDecimal.valueOf(vertex.coordinates().get(code)));
     }
 
     public static Supplier<CoreValidIntradayInvalidDataException> dataErrorWithMessage(final String message,

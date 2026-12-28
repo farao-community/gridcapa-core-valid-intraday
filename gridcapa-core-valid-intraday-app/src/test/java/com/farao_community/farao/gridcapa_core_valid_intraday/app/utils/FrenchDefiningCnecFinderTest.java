@@ -21,14 +21,14 @@ import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.T
 class FrenchDefiningCnecFinderTest {
 
     @Test
-    void getFrenchCnecsDefiningVerticesOK() {
+    void getFrenchCnecsDefinedVerticesOK() {
 
         TestUtils.TestCoreHubConf testCoreHubsConf = new TestUtils.TestCoreHubConf();
-        List<VertexToFrenchCnecs> vertexToFrenchCnecs = FrenchDefiningCnecFinder.getFrenchCnecsDefiningVertices(getTestVertices3(),
-                                                                                                                getTestCnecRam1(),
-                                                                                                                testCoreHubsConf.getCoreHubs(),
-                                                                                                                getTestCoreValidIntradayTaskParametersMaxSelect2(),
-                                                                                                                Mockito.mock(Logger.class));
+        List<VertexToFrenchCnecs> vertexToFrenchCnecs = FrenchDefiningCnecFinder.getFrenchCnecsDefinedVertices(getTestVertices3(),
+                                                                                                               getTestCnecRam1(),
+                                                                                                               testCoreHubsConf.getCoreHubs(),
+                                                                                                               getTestCoreValidIntradayTaskParametersMaxSelect2(),
+                                                                                                               Mockito.mock(Logger.class));
         Assertions.assertThat(vertexToFrenchCnecs).hasSize(2);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().vertex().vertexId()).isEqualTo(1);
         Assertions.assertThat(vertexToFrenchCnecs.getFirst().frenchCnecs()).hasSize(1);

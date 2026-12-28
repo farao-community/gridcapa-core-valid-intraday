@@ -241,7 +241,7 @@ public class VerticesSelector {
                                                      final CoreHub hub,
                                                      final List<CoreHub> coreHubs) {
 
-        final BigDecimal hubPtdfValue = cnec.getPtdfValues().get(hub.clusterVerticeCode());
+        final BigDecimal hubPtdfValue = cnec.getPtdfValue(hub.clusterVerticeCode());
         return coreHubs.stream()
                 .filter(not(hub::equals))
                 .map(CoreHub::clusterVerticeCode)
@@ -254,7 +254,7 @@ public class VerticesSelector {
     private static BigDecimal getAbsoluteCnecToHubDistance(final CnecRamBranchData cnec,
                                                            final String clusterVerticeCode,
                                                            final BigDecimal hubPtdfValue) {
-        return cnec.getPtdfValues().get(clusterVerticeCode).subtract(hubPtdfValue).abs();
+        return cnec.getPtdfValue(clusterVerticeCode).subtract(hubPtdfValue).abs();
     }
 
     private void updateDistanceNormAndScore(final SelectedVertexData selectedVertexData,

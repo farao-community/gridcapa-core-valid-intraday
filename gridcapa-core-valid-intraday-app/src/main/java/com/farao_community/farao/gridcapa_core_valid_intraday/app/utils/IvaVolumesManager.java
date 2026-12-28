@@ -74,12 +74,18 @@ public class IvaVolumesManager {
         final MultiKeyMap<String, BigDecimal> totalIvas = new MultiKeyMap<>();
         verticesToFrenchCnecs.forEach(vfc -> {
             final String vertexId = vertexIdToString(vfc.vertex());
-            vfc.frenchCnecs().forEach(cnec -> {
-                final String branchId = cnec.branchId();
-                totalIvas.put(branchId, vertexId, getMaxIvaForBranch(branchId, sharedIvas, projectedIvas));
-            });
+            vfc.frenchCnecs().forEach(cnec -> computeIva(cnec, totalIvas, vertexId, sharedIvas, projectedIvas));
         });
         return totalIvas;
+    }
+
+    private void computeIva(final CnecRamBranchData cnec,
+                           final MultiKeyMap<String, BigDecimal> totalIvas,
+                           final String vertexId,
+                           final MultiKeyMap<String, BigDecimal> sharedIvas,
+                           final MultiKeyMap<String, BigDecimal> projectedIvas) {
+        final String branchId = cnec.branchId();
+        totalIvas.put(branchId, vertexId, getMaxIvaForBranch(branchId, sharedIvas, projectedIvas));
     }
 
     private BigDecimal getMaxIvaForBranch(final String branchId,

@@ -36,6 +36,7 @@ import com.powsybl.openrao.commons.Unit;
 import com.powsybl.openrao.data.crac.api.Crac;
 import com.powsybl.openrao.data.crac.api.cnec.FlowCnec;
 import com.powsybl.openrao.data.raoresult.api.RaoResult;
+import com.powsybl.openrao.data.raoresult.api.extension.FlowResult;
 import com.powsybl.openrao.data.refprog.referenceprogram.ReferenceProgram;
 import com.powsybl.openrao.raoapi.parameters.RaoParameters;
 import org.apache.commons.collections4.map.MultiKeyMap;
@@ -46,6 +47,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,7 +55,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.ComputeUtils.getGlobalNetPositionsByEICode;
-import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.FrenchDefiningCnecFinder.getFrenchCnecsDefiningVertices;
+import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.FrenchDefiningCnecFinder.getFrenchCnecsDefinedVertices;
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.IvaVolumesManager.getOrderedIvasByCnec;
 
 /**
@@ -122,7 +124,7 @@ public class CoreValidIntradayHandler {
         // run parallel dichotomy on every chosen vertex
         final List<Vertex> selectedVertices = getVerticesFromSelectedVertexData(ponderatedSelection);
         // limit to vertices with defining french CNECs
-        final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefiningVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters, businessLogger);
+        final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefinedVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters, businessLogger);
         final List<Vertex> frenchCnecDefinedVertices = vertexToFrenchCnecs.stream().map(VertexToFrenchCnecs::vertex).toList();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
                 frenchCnecDefinedVertices,
@@ -130,9 +132,7 @@ public class CoreValidIntradayHandler {
                 shiftStudyPointData
         );
         // log limiting elements
-        raoResultByVertex.forEach((vertex, dichotomyResult) -> {
-            logLimitingElement(vertex, dichotomyResult, filteredCrac);
-        });
+        raoResultByVertex.forEach((vertex, dichotomyResult) -> logLimitingElement(vertex, dichotomyResult, filteredCrac));
         // compute IVAs
         final IvaVolumesManager ivaVolumesManager = new IvaVolumesManager(raoResultByVertex, vertexToFrenchCnecs, coreHubsConfiguration, businessLogger);
         final MultiKeyMap<String, BigDecimal> totalIvas = ivaVolumesManager.computeTotalIvas();
@@ -180,22 +180,13 @@ public class CoreValidIntradayHandler {
 
     private static String getLimitingElement(final Crac crac,
                                              final RaoResult raoResult) {
-        double worstMargin = Double.MAX_VALUE;
-        Optional<FlowCnec> worstCnec = Optional.empty();
-        for (final FlowCnec flowCnec : crac.getFlowCnecs()) {
-            final double margin = computeFlowMargin(raoResult, flowCnec);
-            if (margin < worstMargin) {
-                worstMargin = margin;
-                worstCnec = Optional.of(flowCnec);
-            }
-        }
-        final double finalWorstMargin = worstMargin;
-        return worstCnec.map(c -> c.getName() + ", margin: " + finalWorstMargin).orElse("None");
+        Optional<FlowCnec> worstCnec = crac.getFlowCnecs().stream().min(Comparator.comparing(fc -> computeFlowMargin(raoResult, fc)));
+        return worstCnec.map(c -> c.getName() + ", margin: " + computeFlowMargin(raoResult, c)).orElse("None");
     }
 
     private static double computeFlowMargin(final RaoResult raoResult,
                                             final FlowCnec flowCnec) {
-        return raoResult.getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
+        return raoResult.getExtension(FlowResult.class).getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
     }
 
     private static boolean hasRaoResult(final DichotomyStepResult<?> stepResult) {
