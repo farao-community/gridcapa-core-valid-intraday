@@ -59,6 +59,25 @@ class CiaParameterServiceTest {
     }
 
     @Test
+    void getParameterFromDatabaseTest() {
+        final int minRam = 22;
+        final int rdCt = 5000;
+        final NetworkConstraintLevel four = NetworkConstraintLevel.FOUR;
+        final CiaParameter ciaParameter = new CiaParameter();
+        ciaParameter.setMinRam(minRam);
+        ciaParameter.setNetworkConstraintLevel(four);
+        ciaParameter.setRedispatchCounterTrading(rdCt);
+
+        when(ciaParameterRepository.findAll()).thenReturn(List.of(ciaParameter));
+        final Optional<CiaParameter> parameters = ciaParameterService.getParameterFromDataBase();
+        assertThat(parameters).isPresent();
+        final CiaParameter actual = parameters.get();
+        assertThat(actual.getMinRam()).isEqualTo(minRam);
+        assertThat(actual.getRedispatchCounterTrading()).isEqualTo(rdCt);
+        assertThat(actual.getNetworkConstraintLevel()).isEqualTo(four);
+    }
+
+    @Test
     void saveOrUpdateParameters() {
         final int constraintLevel = 2;
         final int rdCt = 4000;

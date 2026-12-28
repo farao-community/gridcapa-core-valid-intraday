@@ -8,28 +8,39 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.entities;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInvalidDataException;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 
 public enum NetworkConstraintLevel {
-    ONE(1),
-    TWO(2),
-    THREE(3),
-    FOUR(4),
-    FIVE(5),
-    SIX(6),
-    SEVEN(7),
-    EIGHT(8),
-    NINE(9),
-    TEN(10);
+    ONE(1, bdValueOf(100)),
+    TWO(2, bdValueOf(99)),
+    THREE(3, bdValueOf(98)),
+    FOUR(4, bdValueOf(97)),
+    FIVE(5, bdValueOf(96)),
+    SIX(6, bdValueOf(95)),
+    SEVEN(7, bdValueOf(94)),
+    EIGHT(8, bdValueOf(93)),
+    NINE(9, bdValueOf(92)),
+    TEN(10, bdValueOf(91));
+
+    private static BigDecimal bdValueOf(int value) {
+        return BigDecimal.valueOf(value);
+    }
 
     private final int level;
+    private final BigDecimal chargeRateLimit;
 
-    NetworkConstraintLevel(final int value) {
+    NetworkConstraintLevel(final int value, final BigDecimal limit) {
         level = value;
+        chargeRateLimit = limit;
     }
 
     public int getLevel() {
         return level;
+    }
+
+    public BigDecimal getChargeRateLimit() {
+        return chargeRateLimit;
     }
 
     public static NetworkConstraintLevel getByLevel(final int level) {
