@@ -38,7 +38,7 @@ public class CiaParameterService {
         return buildDto(ciaParameterSaved);
     }
 
-    private Optional<CiaParameter> getParameterFromDataBase() {
+    public Optional<CiaParameter> getParameterFromDataBase() {
         return ciaParameterRepository.findAll().stream().findFirst();
     }
 

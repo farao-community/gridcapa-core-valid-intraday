@@ -8,6 +8,8 @@ package com.farao_community.farao.gridcapa_core_valid_intraday.app.entities;
 
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatException;
 
@@ -25,6 +27,29 @@ class NetworkConstraintLevelTest {
         assertThat(NetworkConstraintLevel.EIGHT.getLevel()).isEqualTo(8);
         assertThat(NetworkConstraintLevel.NINE.getLevel()).isEqualTo(9);
         assertThat(NetworkConstraintLevel.TEN.getLevel()).isEqualTo(10);
+    }
+
+    @Test
+    void getLimitTest() {
+        assertExpectedChargeLimit(NetworkConstraintLevel.ONE, 100);
+        assertExpectedChargeLimit(NetworkConstraintLevel.TWO, 99);
+        assertExpectedChargeLimit(NetworkConstraintLevel.THREE, 98);
+        assertExpectedChargeLimit(NetworkConstraintLevel.FOUR, 97);
+        assertExpectedChargeLimit(NetworkConstraintLevel.FIVE, 96);
+        assertExpectedChargeLimit(NetworkConstraintLevel.SIX, 95);
+        assertExpectedChargeLimit(NetworkConstraintLevel.SEVEN, 94);
+        assertExpectedChargeLimit(NetworkConstraintLevel.EIGHT, 93);
+        assertExpectedChargeLimit(NetworkConstraintLevel.NINE, 92);
+        assertExpectedChargeLimit(NetworkConstraintLevel.TEN, 90);
+    }
+
+    private static void assertExpectedChargeLimit(final NetworkConstraintLevel constraintLevel,
+                                                                         final int value) {
+        assertThat(constraintLevel.getChargeRateLimit()).isEqualTo(getExpectedFromInt(value));
+    }
+
+    private static BigDecimal getExpectedFromInt(int value) {
+        return BigDecimal.valueOf(value);
     }
 
     @Test

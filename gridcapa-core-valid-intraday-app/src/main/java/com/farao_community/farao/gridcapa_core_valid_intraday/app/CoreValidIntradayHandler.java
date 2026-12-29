@@ -11,12 +11,15 @@ import com.farao_community.farao.dichotomy.api.results.DichotomyStepResult;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInvalidDataException;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.SelectedVertexData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.ShiftStudyPointData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.VertexToFrenchCnecs;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.CiaParameter;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.CiaParameterService;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileImporter;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.PrefilterVertices;
@@ -73,6 +76,7 @@ public class CoreValidIntradayHandler {
     private final DichotomyParallelization dichotomyParallelization;
     private final CoreHubsConfiguration coreHubsConfiguration;
     private final Logger businessLogger;
+    private final CiaParameterService ciaParameterService;
 
     public CoreValidIntradayHandler(final FileImporter fileImporter,
                                     final FileExporter fileExporter,
@@ -80,7 +84,8 @@ public class CoreValidIntradayHandler {
                                     final PrefilterVertices prefilterVertices,
                                     final VerticesSelector verticesSelector,
                                     final DichotomyParallelization dichotomyParallelization,
-                                    final CoreHubsConfiguration coreHubsConfiguration) {
+                                    final CoreHubsConfiguration coreHubsConfiguration,
+                                    final CiaParameterService ciaParameterService) {
         this.fileImporter = fileImporter;
         this.fileExporter = fileExporter;
         this.prefilterVertices = prefilterVertices;
@@ -88,6 +93,7 @@ public class CoreValidIntradayHandler {
         this.dichotomyParallelization = dichotomyParallelization;
         this.coreHubsConfiguration = coreHubsConfiguration;
         this.businessLogger = businessLogger;
+        this.ciaParameterService = ciaParameterService;
     }
 
     public String handleCoreValidIntradayRequest(final CoreValidIntradayRequest coreValidIntradayRequest) {
@@ -126,7 +132,14 @@ public class CoreValidIntradayHandler {
         // limit to vertices with defining french CNECs
         final List<VertexToFrenchCnecs> vertexToFrenchCnecs = getFrenchCnecsDefinedVertices(selectedVertices, cnecRamBranchData, coreHubs, coreValidIntradayTaskParameters, businessLogger);
         final List<Vertex> frenchCnecDefinedVertices = vertexToFrenchCnecs.stream().map(VertexToFrenchCnecs::vertex).toList();
+        final List<CnecRamBranchData> frenchCnecs = cnecRamBranchData.stream().filter(CnecRamBranchData::isFrench).toList();
+        final BigDecimal chargeRateLimit = ciaParameterService.getParameterFromDataBase()
+                .map(CiaParameter::getNetworkConstraintLevel)
+                .orElseThrow(() -> new CoreValidIntradayInvalidDataException("No CIA parameters found"))
+                .getChargeRateLimit();
         final Map<Vertex, DichotomyResult<RaoSuccessResponse>> raoResultByVertex = dichotomyParallelization.launchDichotomy(
+                frenchCnecs,
+                chargeRateLimit,
                 frenchCnecDefinedVertices,
                 coreValidIntradayRequest,
                 shiftStudyPointData
@@ -175,7 +188,7 @@ public class CoreValidIntradayHandler {
         final String jsonCracUrl = fileExporter.saveCracInJsonFormat(crac, timestamp);
         final RaoParameters raoParameters = RaoParameters.load(ReportNode.NO_OP);
         final String raoParametersUrl = fileExporter.saveRaoParametersAndGetUrl(raoParameters);
-        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, jsonCracUrl, raoParametersUrl);
+        return new ShiftStudyPointData(globalNetPositions, scalableZonalData, crac, jsonCracUrl, raoParametersUrl);
     }
 
     private static String getLimitingElement(final Crac crac,
@@ -186,7 +199,9 @@ public class CoreValidIntradayHandler {
 
     private static double computeFlowMargin(final RaoResult raoResult,
                                             final FlowCnec flowCnec) {
-        return raoResult.getExtension(FlowResult.class).getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
+
+        FlowResult flowResult = raoResult.getExtension(FlowResult.class);
+        return flowResult.getMargin(flowCnec.getState().getInstant(), flowCnec, Unit.MEGAWATT);
     }
 
     private static boolean hasRaoResult(final DichotomyStepResult<?> stepResult) {

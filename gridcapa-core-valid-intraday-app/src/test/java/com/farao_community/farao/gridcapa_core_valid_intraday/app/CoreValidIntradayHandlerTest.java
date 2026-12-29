@@ -7,7 +7,11 @@
 package com.farao_community.farao.gridcapa_core_valid_intraday.app;
 
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.CiaParameter;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.entities.NetworkConstraintLevel;
+import com.farao_community.farao.gridcapa_core_valid_intraday.app.repositories.CiaParameterRepository;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.services.FileExporter;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +37,9 @@ class CoreValidIntradayHandlerTest {
     @MockitoBean
     private FileExporter fileExporter;
 
+    @Autowired
+    CiaParameterRepository ciaParameterRepository;
+
     private CoreValidIntradayRequest request;
 
     @BeforeEach
@@ -48,7 +55,20 @@ class CoreValidIntradayHandlerTest {
     }
 
     @Test
+    void handleCoreValidIntradayRequestThrowsTest() {
+        ciaParameterRepository.deleteAll();
+        Assertions.assertThatThrownBy(() -> coreValidIntradayHandler.handleCoreValidIntradayRequest(request))
+                .hasMessage("No CIA parameters found");
+    }
+
+    @Test
     void handleCoreValidIntradayRequest() {
+        CiaParameter ciaParameter = new CiaParameter();
+        ciaParameter.setNetworkConstraintLevel(NetworkConstraintLevel.TEN);
+        ciaParameter.setMinRam(200);
+        ciaParameter.setTimestamp(TEST_TIMESTAMP);
+        ciaParameter.setRedispatchCounterTrading(100);
+        ciaParameterRepository.saveAndFlush(ciaParameter);
         coreValidIntradayHandler.handleCoreValidIntradayRequest(request);
         verify(fileExporter, times(1)).saveIvaForTimestamp(any());
     }
