@@ -68,7 +68,6 @@ class RaoValidatorTest {
         when(crac.getFlowCnec(anyString())).thenReturn(flowCnec);
         final State state = mock(State.class);
         when(flowCnec.getState()).thenReturn(state);
-        //when(flowResult.getMargin)
         RaoValidator raoValidator = new RaoValidator(coreValidIntradayRequest,
                                                      TestUtils.getTestCnecRam1(),
                                                      BigDecimal.valueOf(100),
@@ -107,7 +106,6 @@ class RaoValidatorTest {
         when(crac.getFlowCnec(anyString())).thenReturn(flowCnec);
         final State state = mock(State.class);
         when(flowCnec.getState()).thenReturn(state);
-        //when(flowResult.getMargin)
         RaoValidator raoValidator = new RaoValidator(coreValidIntradayRequest,
                                                      TestUtils.getTestCnecRam1(),
                                                      BigDecimal.TEN,

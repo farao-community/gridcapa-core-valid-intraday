@@ -30,8 +30,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
     private static final Logger LOGGER = LoggerFactory.getLogger(RaoValidator.class);
@@ -111,16 +111,17 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
     }
 
     private boolean isChargeRateLimitUnsecure(final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse) {
-        return frenchCnecs.stream().map(cnecRamBranchData -> getChargeRate(cnecRamBranchData, raoSuccessResponse))
-                .anyMatch(chargeRate -> chargeRate.compareTo(chargeRateLimit) > 0);
+        return frenchCnecs.stream().anyMatch(isCnecUnsecure(raoSuccessResponse));
     }
 
-    private BigDecimal getChargeRate(final CnecRamBranchData cnecRamBranchData,
-                                     final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse) {
-        final FlowCnec flowCnec = crac.getFlowCnec(cnecRamBranchData.branchId());
-        final BigDecimal ram = getMarginRam(raoSuccessResponse, flowCnec);
-        final BigDecimal fMax = BigDecimal.valueOf(cnecRamBranchData.fMax());
-        return ram.subtract(fMax).abs().multiply(BigDecimal.valueOf(100)).divide(fMax, RoundingMode.HALF_EVEN);
+    private Predicate<CnecRamBranchData> isCnecUnsecure(final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse) {
+        return cnec -> {
+            final FlowCnec flowCnec = crac.getFlowCnec(cnec.branchId());
+            final BigDecimal ram = getMarginRam(raoSuccessResponse, flowCnec);
+            final BigDecimal fMax = BigDecimal.valueOf(cnec.fMax());
+            final BigDecimal chargeRate = ram.subtract(fMax).abs().multiply(BigDecimal.valueOf(100));
+            return chargeRate.compareTo(chargeRateLimit.multiply(fMax)) > 0;
+        };
     }
 
     private static BigDecimal getMarginRam(final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse,

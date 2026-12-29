@@ -21,7 +21,7 @@ public enum NetworkConstraintLevel {
     SEVEN(7, bdValueOf(94)),
     EIGHT(8, bdValueOf(93)),
     NINE(9, bdValueOf(92)),
-    TEN(10, bdValueOf(91));
+    TEN(10, bdValueOf(90));
 
     private static BigDecimal bdValueOf(int value) {
         return BigDecimal.valueOf(value);

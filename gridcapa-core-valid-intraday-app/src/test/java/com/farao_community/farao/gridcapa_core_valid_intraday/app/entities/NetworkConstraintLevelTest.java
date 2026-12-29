@@ -30,17 +30,22 @@ class NetworkConstraintLevelTest {
     }
 
     @Test
-    void getLimitTEst() {
-        assertThat(NetworkConstraintLevel.ONE.getChargeRateLimit()).isEqualTo(getExpectedFromInt(100));
-        assertThat(NetworkConstraintLevel.TWO.getChargeRateLimit()).isEqualTo(getExpectedFromInt(99));
-        assertThat(NetworkConstraintLevel.THREE.getChargeRateLimit()).isEqualTo(getExpectedFromInt(98));
-        assertThat(NetworkConstraintLevel.FOUR.getChargeRateLimit()).isEqualTo(getExpectedFromInt(97));
-        assertThat(NetworkConstraintLevel.FIVE.getChargeRateLimit()).isEqualTo(getExpectedFromInt(96));
-        assertThat(NetworkConstraintLevel.SIX.getChargeRateLimit()).isEqualTo(getExpectedFromInt(95));
-        assertThat(NetworkConstraintLevel.SEVEN.getChargeRateLimit()).isEqualTo(getExpectedFromInt(94));
-        assertThat(NetworkConstraintLevel.EIGHT.getChargeRateLimit()).isEqualTo(getExpectedFromInt(93));
-        assertThat(NetworkConstraintLevel.NINE.getChargeRateLimit()).isEqualTo(getExpectedFromInt(92));
-        assertThat(NetworkConstraintLevel.TEN.getChargeRateLimit()).isEqualTo(getExpectedFromInt(91));
+    void getLimitTest() {
+        assertExpectedChargeLimit(NetworkConstraintLevel.ONE, 100);
+        assertExpectedChargeLimit(NetworkConstraintLevel.TWO, 99);
+        assertExpectedChargeLimit(NetworkConstraintLevel.THREE, 98);
+        assertExpectedChargeLimit(NetworkConstraintLevel.FOUR, 97);
+        assertExpectedChargeLimit(NetworkConstraintLevel.FIVE, 96);
+        assertExpectedChargeLimit(NetworkConstraintLevel.SIX, 95);
+        assertExpectedChargeLimit(NetworkConstraintLevel.SEVEN, 94);
+        assertExpectedChargeLimit(NetworkConstraintLevel.EIGHT, 93);
+        assertExpectedChargeLimit(NetworkConstraintLevel.NINE, 92);
+        assertExpectedChargeLimit(NetworkConstraintLevel.TEN, 90);
+    }
+
+    private static void assertExpectedChargeLimit(final NetworkConstraintLevel constraintLevel,
+                                                                         final int value) {
+        assertThat(constraintLevel.getChargeRateLimit()).isEqualTo(getExpectedFromInt(value));
     }
 
     private static BigDecimal getExpectedFromInt(int value) {
