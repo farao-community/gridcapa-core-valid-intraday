@@ -29,9 +29,9 @@ class CoreValidIntradayRequestTest {
     private CoreValidIntradayFileResource vertices;
     private CoreValidIntradayFileResource cgm;
     private CoreValidIntradayFileResource glsk;
+    private CoreValidIntradayFileResource ciaCrac;
     private CoreValidIntradayFileResource mergedCnec;
     private CoreValidIntradayFileResource marketPoint;
-    private CoreValidIntradayFileResource ocappiMarketPoint;
     private CoreValidIntradayFileResource pra;
     private OffsetDateTime dateTime;
     private ArrayList<TaskParameterDto> taskParameterList;
@@ -42,9 +42,9 @@ class CoreValidIntradayRequestTest {
         vertices = new CoreValidIntradayFileResource("vertices.txt", "http://path/to/vertice/file");
         cgm = new CoreValidIntradayFileResource("network.txt", "http://path/to/cgm/file");
         glsk = new CoreValidIntradayFileResource("glsk.txt", "http://path/to/glsk/file");
+        ciaCrac =  new CoreValidIntradayFileResource("snec.txt", "http://path/to/snec/file");
         mergedCnec = new CoreValidIntradayFileResource("mergedCnec.txt", "http://path/to/mergedCnec/file");
         marketPoint = new CoreValidIntradayFileResource("marketPoint.txt", "http://path/to/marketPoint/file");
-        ocappiMarketPoint = new CoreValidIntradayFileResource("ocappiMarketPoint.txt", "http://path/to/ocappiMarketPoint/file");
         pra = new CoreValidIntradayFileResource("pra.txt", "http://path/to/pra/file");
         dateTime = OffsetDateTime.parse("2025-10-01T00:30Z");
         taskParameterList = new ArrayList<>();
@@ -52,7 +52,7 @@ class CoreValidIntradayRequestTest {
 
     @Test
     void checkManualCoreValidRequest() {
-        CoreValidIntradayRequest coreValidIntradayRequest = new CoreValidIntradayRequest("id", "runId", dateTime, cnecRam, vertices, cgm, glsk, mergedCnec, marketPoint, ocappiMarketPoint, pra, taskParameterList);
+        CoreValidIntradayRequest coreValidIntradayRequest = new CoreValidIntradayRequest("id", "runId", dateTime, cnecRam, vertices, cgm, glsk, ciaCrac, mergedCnec, marketPoint, pra, taskParameterList);
         assertNotNull(coreValidIntradayRequest);
         assertEquals("id", coreValidIntradayRequest.getId());
         assertEquals("runId", coreValidIntradayRequest.getCurrentRunId());
@@ -62,8 +62,8 @@ class CoreValidIntradayRequestTest {
         assertEquals("network.txt", coreValidIntradayRequest.getCgm().getFilename());
         assertEquals("glsk.txt", coreValidIntradayRequest.getGlsk().getFilename());
         assertEquals("mergedCnec.txt", coreValidIntradayRequest.getMergedCnec().getFilename());
+        assertEquals("snec.txt", coreValidIntradayRequest.getCiaCrac().getFilename());
         assertEquals("marketPoint.txt", coreValidIntradayRequest.getMarketPoint().getFilename());
-        assertEquals("ocappiMarketPoint.txt", coreValidIntradayRequest.getOcappiMarketPoint().getFilename());
         assertEquals("pra.txt", coreValidIntradayRequest.getPra().getFilename());
         assertEquals("http://path/to/mergedCnec/file", coreValidIntradayRequest.getMergedCnec().getUrl());
         assertFalse(coreValidIntradayRequest.getLaunchedAutomatically());
@@ -71,7 +71,7 @@ class CoreValidIntradayRequestTest {
 
     @Test
     void checkAutoCoreValidRequest() {
-        CoreValidIntradayRequest coreValidIntradayRequest = new CoreValidIntradayRequest("id", "runId", dateTime, cnecRam, vertices, cgm, glsk, mergedCnec, marketPoint, ocappiMarketPoint, pra, taskParameterList, true);
+        CoreValidIntradayRequest coreValidIntradayRequest = new CoreValidIntradayRequest("id", "runId", dateTime, cnecRam, vertices, cgm, glsk, ciaCrac, mergedCnec, marketPoint, pra, taskParameterList, true);
         assertTrue(coreValidIntradayRequest.getLaunchedAutomatically());
     }
 

@@ -72,4 +72,10 @@ class CoreValidIntradayHandlerTest {
         coreValidIntradayHandler.handleCoreValidIntradayRequest(request);
         verify(fileExporter, times(1)).saveIvaForTimestamp(any());
     }
+
+    @Test
+    void handleCoreValidIntradayRequestWithCiaCrac() {
+        when(request.getCiaCrac()).thenReturn(createFileResource("crac", Objects.requireNonNull(getClass().getResource("/full-test-case/12nodes_pst_topo_frm_cbcora_elementName_CIA_CRAC_version.xml"))));
+        handleCoreValidIntradayRequest();
+    }
 }

@@ -12,6 +12,7 @@ import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHub;
 import com.farao_community.farao.gridcapa_core_valid_commons.core_hub.CoreHubsConfiguration;
 import com.farao_community.farao.gridcapa_core_valid_commons.vertex.Vertex;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.exception.CoreValidIntradayInvalidDataException;
+import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayFileResource;
 import com.farao_community.farao.gridcapa_core_valid_intraday.api.resource.CoreValidIntradayRequest;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CnecRamBranchData;
 import com.farao_community.farao.gridcapa_core_valid_intraday.app.domain.CoreValidIntradayTaskParameters;
@@ -108,7 +109,8 @@ public class CoreValidIntradayHandler {
         final List<Vertex> importedVertices = fileImporter.importVertices(coreValidIntradayRequest.getVertices());
         final Network network = fileImporter.importNetwork(coreValidIntradayRequest.getCgm());
         final GlskDocument glskDocument = fileImporter.importGlskFile(coreValidIntradayRequest.getGlsk());
-        final Crac filteredCrac = filterFrenchCnecs(fileImporter.importMergedCnec(coreValidIntradayRequest.getMergedCnec(), network, targetProcessDateTime).getCrac());
+        final CoreValidIntradayFileResource cracFile = getCracFile(coreValidIntradayRequest);
+        final Crac filteredCrac = filterFrenchCnecs(fileImporter.importMergedCnec(cracFile, network, targetProcessDateTime).getCrac());
         final ReferenceProgram marketPoints = fileImporter.importReferenceProgram(coreValidIntradayRequest.getMarketPoint(), targetProcessDateTime);
         // select vertices
         final List<CnecRamBranchData> cnecRamBranchData = CnecRamMapper.mapCnecRamToBranches(flowBasedDomainCnecRam);
@@ -152,6 +154,17 @@ public class CoreValidIntradayHandler {
         // output IVAs
         fileExporter.saveIvaForTimestamp(getOrderedIvasByCnec(totalIvas, targetProcessDateTime));
         return coreValidIntradayRequest.getId();
+    }
+
+    private CoreValidIntradayFileResource getCracFile(final CoreValidIntradayRequest coreValidIntradayRequest) {
+        // CIA CRAC is optionnal, fallback is merged CNEC
+        final CoreValidIntradayFileResource ciaCrac = coreValidIntradayRequest.getCiaCrac();
+        if (ciaCrac != null) {
+            return ciaCrac;
+        } else {
+            businessLogger.info("F617 CIA CRAC file absent, falling back on F666 merged CNEC file");
+            return coreValidIntradayRequest.getMergedCnec();
+        }
     }
 
     private void logLimitingElement(final Vertex vertex,
