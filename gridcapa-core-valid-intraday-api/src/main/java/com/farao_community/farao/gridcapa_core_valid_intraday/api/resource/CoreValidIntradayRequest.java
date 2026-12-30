@@ -39,9 +39,9 @@ public class CoreValidIntradayRequest {
     private final CoreValidIntradayFileResource vertices;
     private final CoreValidIntradayFileResource cgm;
     private final CoreValidIntradayFileResource glsk;
+    private final CoreValidIntradayFileResource ciaCrac;
     private final CoreValidIntradayFileResource mergedCnec;
     private final CoreValidIntradayFileResource marketPoint;
-    private final CoreValidIntradayFileResource ocappiMarketPoint;
     private final CoreValidIntradayFileResource pra;
     private final List<TaskParameterDto> taskParameterList;
     private final boolean launchedAutomatically;
@@ -54,9 +54,9 @@ public class CoreValidIntradayRequest {
                                     final @JsonProperty("vertices") CoreValidIntradayFileResource vertices,
                                     final @JsonProperty("cgm") CoreValidIntradayFileResource cgm,
                                     final @JsonProperty("glsk") CoreValidIntradayFileResource glsk,
+                                    final @JsonProperty("ciaCrac") CoreValidIntradayFileResource ciaCrac,
                                     final @JsonProperty("mergedCnec") CoreValidIntradayFileResource mergedCnec,
                                     final @JsonProperty("marketPoint") CoreValidIntradayFileResource marketPoint,
-                                    final @JsonProperty("ocappiMarketPoint") CoreValidIntradayFileResource ocappiMarketPoint,
                                     final @JsonProperty("pra") CoreValidIntradayFileResource pra,
                                     final @JsonProperty("taskParameterList") List<TaskParameterDto> taskParameterList,
                                     final @JsonProperty("launchedAutomatically") boolean launchedAutomatically) {
@@ -67,9 +67,9 @@ public class CoreValidIntradayRequest {
         this.vertices = vertices;
         this.cgm = cgm;
         this.glsk = glsk;
+        this.ciaCrac = ciaCrac;
         this.mergedCnec = mergedCnec;
         this.marketPoint = marketPoint;
-        this.ocappiMarketPoint = ocappiMarketPoint;
         this.pra = pra;
         this.taskParameterList = taskParameterList;
         this.launchedAutomatically = launchedAutomatically;
@@ -82,12 +82,12 @@ public class CoreValidIntradayRequest {
                                     final CoreValidIntradayFileResource vertices,
                                     final CoreValidIntradayFileResource cgm,
                                     final CoreValidIntradayFileResource glsk,
+                                    final CoreValidIntradayFileResource ciaCrac,
                                     final CoreValidIntradayFileResource mergedCnec,
                                     final CoreValidIntradayFileResource marketPoint,
-                                    final CoreValidIntradayFileResource ocappiMarketPoint,
                                     final CoreValidIntradayFileResource pra,
                                     final List<TaskParameterDto> taskParameterList) {
-        this(id, currentRunId, timestamp, cnecRam, vertices, cgm, glsk, mergedCnec, marketPoint, ocappiMarketPoint, pra, taskParameterList, false);
+        this(id, currentRunId, timestamp, cnecRam, vertices, cgm, glsk, ciaCrac, mergedCnec, marketPoint, pra, taskParameterList, false);
     }
 
     public String getId() {
@@ -118,16 +118,16 @@ public class CoreValidIntradayRequest {
         return glsk;
     }
 
+    public CoreValidIntradayFileResource getCiaCrac() {
+        return ciaCrac;
+    }
+
     public CoreValidIntradayFileResource getMergedCnec() {
         return mergedCnec;
     }
 
     public CoreValidIntradayFileResource getMarketPoint() {
         return marketPoint;
-    }
-
-    public CoreValidIntradayFileResource getOcappiMarketPoint() {
-        return ocappiMarketPoint;
     }
 
     public CoreValidIntradayFileResource getPra() {
