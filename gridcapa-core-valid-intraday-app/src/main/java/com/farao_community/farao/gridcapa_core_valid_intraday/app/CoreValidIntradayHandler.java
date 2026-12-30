@@ -109,7 +109,7 @@ public class CoreValidIntradayHandler {
         final List<Vertex> importedVertices = fileImporter.importVertices(coreValidIntradayRequest.getVertices());
         final Network network = fileImporter.importNetwork(coreValidIntradayRequest.getCgm());
         final GlskDocument glskDocument = fileImporter.importGlskFile(coreValidIntradayRequest.getGlsk());
-        final CoreValidIntradayFileResource cracFile = getCracFile(coreValidIntradayRequest);
+        final CoreValidIntradayFileResource cracFile = getCracOrMergedCnecFile(coreValidIntradayRequest);
         final Crac filteredCrac = filterFrenchCnecs(fileImporter.importMergedCnec(cracFile, network, targetProcessDateTime).getCrac());
         final ReferenceProgram marketPoints = fileImporter.importReferenceProgram(coreValidIntradayRequest.getMarketPoint(), targetProcessDateTime);
         // select vertices
@@ -156,7 +156,7 @@ public class CoreValidIntradayHandler {
         return coreValidIntradayRequest.getId();
     }
 
-    private CoreValidIntradayFileResource getCracFile(final CoreValidIntradayRequest coreValidIntradayRequest) {
+    private CoreValidIntradayFileResource getCracOrMergedCnecFile(final CoreValidIntradayRequest coreValidIntradayRequest) {
         // CIA CRAC is optionnal, fallback is merged CNEC
         final CoreValidIntradayFileResource ciaCrac = coreValidIntradayRequest.getCiaCrac();
         if (ciaCrac != null) {
