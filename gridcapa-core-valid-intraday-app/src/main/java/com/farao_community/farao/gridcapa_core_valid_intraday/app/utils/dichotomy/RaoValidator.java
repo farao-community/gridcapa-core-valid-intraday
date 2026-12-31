@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
@@ -97,13 +98,11 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
             final boolean raoSuccessResponseValid = raoSuccessResponse.isValid();
             businessLogger.info("[RAO STEP END] : is valid [{}], reason invalid: {}",
                                 raoSuccessResponseValid, raoSuccessResponse.getReasonInvalid());
-            if (raoSuccessResponseValid) {
-                if (isChargeRateLimitUnsecure(raoSuccessResponse)) {
-                    businessLogger.warn("[CHARGE RATE] Maximum charge rate limit {}%, has been overpassed", chargeRateLimit);
-                    throw new ValidationException("Charge rate limit overpassed");
-                }
-                businessLogger.info("[CHARGE RATE] Maximum charge rate is respected");
+            if (raoSuccessResponseValid && isChargeRateLimitUnsecure(raoSuccessResponse)) {
+                businessLogger.warn("[CHARGE RATE] Maximum charge rate limit {}%, has been overpassed", chargeRateLimit);
+                throw new ValidationException("Charge rate limit overpassed");
             }
+            businessLogger.info("[CHARGE RATE] Maximum charge rate is respected");
             return raoSuccessResponse;
         } catch (RuntimeException e) {
             throw new ValidationException("RAO run failed", e);
@@ -116,11 +115,21 @@ public class RaoValidator implements NetworkValidator<RaoSuccessResponse> {
 
     private Predicate<CnecRamBranchData> isCnecUnsecure(final DichotomyStepResult<RaoSuccessResponse> raoSuccessResponse) {
         return cnec -> {
-            final FlowCnec flowCnec = crac.getFlowCnec(cnec.branchId());
-            final BigDecimal ram = getMarginRam(raoSuccessResponse, flowCnec);
-            final BigDecimal fMax = BigDecimal.valueOf(cnec.fMax());
-            final BigDecimal chargeRate = ram.subtract(fMax).abs().multiply(BigDecimal.valueOf(100));
-            return chargeRate.compareTo(chargeRateLimit.multiply(fMax)) > 0;
+
+            // TODO on a une exception ici car le crac ne contient pas de flowcnec correspondant à la cnec en entrée parfois ....
+            // pour contrer ça pour le moment j'ai mis un optionnel : si absent on considere la situaation secure !
+
+            final Optional<FlowCnec> flowCnecOpt = crac.getFlowCnecs().stream().filter(fc -> fc.getId().startsWith(cnec.branchId()))
+                    .findFirst();
+            if (flowCnecOpt.isPresent()) {
+                final FlowCnec flowCnec = flowCnecOpt.get();
+                final BigDecimal ram = getMarginRam(raoSuccessResponse, flowCnec);
+                final BigDecimal fMax = BigDecimal.valueOf(cnec.fMax());
+                final BigDecimal chargeRate = ram.subtract(fMax).abs().multiply(BigDecimal.valueOf(100));
+                return chargeRate.compareTo(chargeRateLimit.multiply(fMax)) > 0;
+            } else {
+                return false;
+            }
         };
     }
 

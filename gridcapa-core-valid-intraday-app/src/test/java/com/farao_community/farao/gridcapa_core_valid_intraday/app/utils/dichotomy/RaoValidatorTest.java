@@ -28,10 +28,10 @@ import org.slf4j.Logger;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.farao_community.farao.gridcapa_core_valid_intraday.app.utils.TestUtils.TEST_TIMESTAMP;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -64,12 +64,16 @@ class RaoValidatorTest {
         when(flowResult.getMargin(any(), any(), any())).thenReturn(15.0);
         final Crac crac = mock(Crac.class);
         when(studyPointData.crac()).thenReturn(crac);
-        final FlowCnec flowCnec = mock(FlowCnec.class);
-        when(crac.getFlowCnec(anyString())).thenReturn(flowCnec);
+        final FlowCnec flowCnec1 = mock(FlowCnec.class);
+        final FlowCnec flowCnec2 = mock(FlowCnec.class);
+        when(flowCnec1.getId()).thenReturn("id1 - curative");
+        when(flowCnec2.getId()).thenReturn("id2 - preventive");
+        when(crac.getFlowCnecs()).thenReturn(Set.of(flowCnec1, flowCnec2));
         final State state = mock(State.class);
-        when(flowCnec.getState()).thenReturn(state);
+        when(flowCnec1.getState()).thenReturn(state);
+        when(flowCnec2.getState()).thenReturn(state);
         RaoValidator raoValidator = new RaoValidator(coreValidIntradayRequest,
-                                                     TestUtils.getTestCnecRam1(),
+                                                     TestUtils.getTestCnecRam2(),
                                                      BigDecimal.valueOf(100),
                                                      TestUtils.getSingleVertex(),
                                                      fileImporter,
@@ -102,12 +106,16 @@ class RaoValidatorTest {
         when(flowResult.getMargin(any(), any(), any())).thenReturn(15.0);
         final Crac crac = mock(Crac.class);
         when(studyPointData.crac()).thenReturn(crac);
-        final FlowCnec flowCnec = mock(FlowCnec.class);
-        when(crac.getFlowCnec(anyString())).thenReturn(flowCnec);
+        final FlowCnec flowCnec1 = mock(FlowCnec.class);
+        final FlowCnec flowCnec2 = mock(FlowCnec.class);
+        when(flowCnec1.getId()).thenReturn("id1 - curative");
+        when(flowCnec2.getId()).thenReturn("id2 - preventive");
+        when(crac.getFlowCnecs()).thenReturn(Set.of(flowCnec1, flowCnec2));
         final State state = mock(State.class);
-        when(flowCnec.getState()).thenReturn(state);
+        when(flowCnec1.getState()).thenReturn(state);
+        when(flowCnec2.getState()).thenReturn(state);
         RaoValidator raoValidator = new RaoValidator(coreValidIntradayRequest,
-                                                     TestUtils.getTestCnecRam1(),
+                                                     TestUtils.getTestCnecRam2(),
                                                      BigDecimal.TEN,
                                                      TestUtils.getSingleVertex(),
                                                      fileImporter,
